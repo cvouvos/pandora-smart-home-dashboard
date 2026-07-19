@@ -1,0 +1,7 @@
+panel_custom:
+  - name: pandora-smart-home-dashboard
+    url_path: pandora
+    sidebar_title: PANDORA
+    sidebar_icon: mdi:creation
+    module_url: /hacsfiles/pandora-smart-home-dashboard/pandora-smart-home-dashboard.js
+    require_admin: true

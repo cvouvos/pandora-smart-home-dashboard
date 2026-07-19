@@ -1,0 +1,2733 @@
+# CAM-002: Unteres Kamera-Overlay reagiert sofort auf DE/EL; Stunden/Minuten vollständig lokalisiert. Nur Kameramodul geändert.
+# Änderung v1.1.15: Kamera-Status Final – Priorität Person > Tier > Bewegung; letztes Ereignis mit griechischer Zeitangabe; Fahrzeug bleibt ausgeschlossen.
+# Basis: v1.1.14. Ausschließlich das Kamera-Overlay wurde angepasst.
+# K10 Smart Home Dashboard v1.1.5 - Backofen Soll/Ist
+# Basis: getestete funktionierende Version v1.1.4.
+# Änderung: Backofen zeigt Ist- und Solltemperatur als „Ist° | Soll°“.
+# View-Icon 'mdi:view-dashboard' bewusst unverändert belassen.
+
+title: K10 Smart Home Dashboard – Header + Wetter + Geräteblock Test v1.1.3
+button_card_templates:
+  k10_auto_icon:
+    icon: |-
+      [[[
+        const role = variables?.k10_icon_role || "";
+        const icons = {
+          clock: "mdi:clock-outline",
+          cost: "mdi:currency-eur",
+          power: "mdi:lightning-bolt",
+          energy: "mdi:chart-line"
+        };
+        return icons[role]
+          || entity?.attributes?.icon
+          || "mdi:help-circle-outline";
+      ]]]
+  header_tile:
+    show_icon: true
+    show_name: true
+    show_state: false
+    show_label: true
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 76px
+        - background: rgba(255,255,255,.92)
+        - border: 1px solid rgba(90,95,105,.10)
+        - border-radius: 17px
+        - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+        - padding: 8px 12px
+      grid:
+        - grid-template-areas: "\"i n\" \"i l\""
+        - grid-template-columns: 40px 1fr
+        - grid-template-rows: min-content min-content
+      icon:
+        - width: 29px
+      name:
+        - justify-self: start
+        - color: "#1F2329"
+        - font-size: 22px
+        - font-weight: 780
+      label:
+        - justify-self: start
+        - color: "#737A84"
+        - font-size: 12px
+        - font-weight: 500
+  appliance:
+    show_icon: true
+    show_name: true
+    show_state: false
+    show_label: true
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 190px
+        - background: rgba(255,255,255,.92)
+        - border: 1px solid rgba(90,95,105,.10)
+        - border-radius: 20px
+        - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+        - padding: 14px 16px
+      grid:
+        - grid-template-areas: >-
+            "i n status" "program program program" "value value value" "progress
+            progress progress" "meta meta meta"
+        - grid-template-columns: 47px 1fr auto
+        - grid-template-rows: 40px 25px 1fr 9px 25px
+        - row-gap: 5px
+      icon:
+        - width: 58px
+        - justify-self: center
+        - align-self: center
+      name:
+        - justify-self: start
+        - align-self: center
+        - color: "#1F2329"
+        - font-size: 22px
+        - font-weight: 780
+      label:
+        - justify-self: start
+        - color: "#6C737D"
+        - font-size: 14px
+      custom_fields:
+        status:
+          - justify-self: end
+          - align-self: center
+          - font-size: 14px
+          - font-weight: 800
+          - border-radius: 999px
+          - padding: 4px 9px
+        program:
+          - justify-self: start
+          - color: "#5C636D"
+          - font-size: 14px
+        value:
+          - justify-self: center
+          - align-self: center
+          - color: "#1F2329"
+          - font-size: 37px
+          - font-weight: 800
+        progress:
+          - width: 100%
+        meta:
+          - justify-self: start
+          - color: "#737A84"
+          - font-size: 12px
+  floor_panel:
+    show_icon: false
+    show_name: false
+    show_state: false
+    show_label: false
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 100%
+        - background: rgba(255,255,255,.92)
+        - border: 1px solid rgba(90,95,105,.10)
+        - border-radius: 18px
+        - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+        - padding: 8px 12px
+      grid:
+        - grid-template-areas: "\"title title title\" \"thermostat climate ap\""
+        - grid-template-columns: 1.1fr 2.15fr 0.95fr
+        - grid-template-rows: 26px 1fr
+        - column-gap: 12px
+      custom_fields:
+        title:
+          - align-self: center
+        thermostat:
+          - align-self: center
+          - height: 100%
+          - border-right: 1px solid rgba(80,85,95,.10)
+          - padding-right: 11px
+        climate:
+          - align-self: center
+          - height: 100%
+          - border-right: 1px solid rgba(80,85,95,.10)
+          - padding-right: 11px
+        ap:
+          - align-self: center
+          - height: 100%
+  status_panel:
+    show_icon: false
+    show_name: true
+    show_state: false
+    show_label: true
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 76px
+        - background: rgba(255,255,255,.92)
+        - border: 1px solid rgba(90,95,105,.10)
+        - border-radius: 17px
+        - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+        - padding: 8px 12px
+      grid:
+        - grid-template-areas: "\"n\" \"l\""
+        - grid-template-rows: 22px 1fr
+      name:
+        - justify-self: start
+        - color: "#f2f6ff"
+        - font-size: 17px
+        - font-weight: 780
+      label:
+        - justify-self: start
+        - align-self: center
+        - color: "#6C737D"
+        - font-size: 12px
+        - line-height: 1.4
+        - white-space: normal
+  quick_tile:
+    show_icon: true
+    show_name: true
+    show_state: false
+    show_label: true
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 76px
+        - background: rgba(255,255,255,.92)
+        - border: 1px solid rgba(90,95,105,.10)
+        - border-radius: 15px
+        - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+        - padding: 6px 8px
+      grid:
+        - grid-template-areas: "\"i\" \"n\" \"l\""
+        - grid-template-columns: 1fr
+        - grid-template-rows: 28px min-content min-content
+      icon:
+        - width: 24px
+      name:
+        - justify-self: center
+        - color: "#24282E"
+        - font-size: 13px
+        - font-weight: 700
+      label:
+        - justify-self: center
+        - color: "#7B828C"
+        - font-size: 10px
+views:
+  - title: K10 Header + Wetter + Geräteblock Test v1.1.3
+    path: k10-header-wetter-test
+    icon: mdi:view-dashboard
+    type: custom:grid-layout
+    layout:
+      grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr)
+      grid-template-rows: 54px 6px 145px 6px 190px 6px minmax(0, 1fr)
+      grid-row-gap: 0px
+      grid-column-gap: 6px
+      margin: 6px
+      grid-template-areas: |-
+        "header header header header"
+        ". . . ."
+        "weather weather weather weather"
+        ". . . ."
+        "washer oven dishwasher side"
+        ". . . side"
+        ". . . side"
+    card_mod:
+      style: |-
+        :host {
+          display: block !important;
+          width: 100% !important;
+          max-width: 100% !important;
+          height: calc(100dvh - 88px) !important;
+          max-height: calc(100dvh - 88px) !important;
+          min-width: 0 !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+          overflow-x: clip !important;
+          overflow-y: clip !important;
+          box-sizing: border-box !important;
+          --masonry-view-card-margin: 0px;
+          background: linear-gradient(180deg, #F6F5F2 0%, #F1F0ED 100%) !important;
+        }
+        #view {
+          width: 100% !important;
+          max-width: 100% !important;
+          height: 100% !important;
+          max-height: 100% !important;
+          min-width: 0 !important;
+          min-height: 0 !important;
+          margin: 0 !important;
+          padding: 0 !important;
+          overflow: hidden !important;
+          overflow-x: clip !important;
+          overflow-y: clip !important;
+          box-sizing: border-box !important;
+        }
+        * {
+          box-sizing: border-box !important;
+          min-width: 0;
+        }
+    cards:
+      - type: custom:mod-card
+        view_layout:
+          grid-area: header
+        # K10-SUCHE: HEADER-OFFSET
+        card_mod:
+          style: |
+            ha-card {
+              position: relative;
+              left: 0px;
+              top: -13px;
+
+
+              margin: 0 !important;
+              padding: 0 !important;
+              background: transparent !important;
+              border: 0 !important;
+              box-shadow: none !important;
+              overflow: visible !important;
+            }
+        card:
+          type: custom:layout-card
+          layout_type: custom:grid-layout
+          layout:
+            grid-template-columns: 1.05fr 1fr 1fr 1fr 0.9fr
+            grid-template-rows: 54px
+            grid-gap: 8px
+          cards:
+            - type: custom:button-card
+              template:
+                - header_tile
+                - k10_auto_icon
+              variables:
+                k10_icon_role: clock
+              name: |-
+                [[[
+                  const greek = states["input_select.k10_language"]?.state === "el-GR";
+                  return new Intl.DateTimeFormat(greek ? "el-GR" : "de-CH", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hourCycle: "h23"
+                  }).format(new Date());
+                ]]]
+              label: |-
+                [[[
+                  const greek = states["input_select.k10_language"]?.state === "el-GR";
+                  const locale = greek ? "el-GR" : "de-CH";
+                  const parts = new Intl.DateTimeFormat(locale, {
+                    weekday: "long",
+                    day: "2-digit",
+                    month: "long",
+                    year: "numeric"
+                  }).formatToParts(new Date());
+                  const value = type => parts.find(part => part.type === type)?.value || "";
+                  return `${value("weekday")} ${value("day")} ${value("month")} ${value("year")}`;
+                ]]]
+              styles:
+                icon:
+                  - color: "#b9d1ff"
+                card:
+                  - height: 54px
+                  - min-width: "0"
+                  - overflow: hidden
+                  - min-width: "0"
+                  - overflow: hidden
+              update_timer: 5s
+              triggers_update:
+                - input_select.k10_language
+            - type: custom:button-card
+              template: k10_auto_icon
+              entity: sensor.strom_aktuell
+              variables:
+                k10_icon_role: cost
+                strompreis_eur_kwh: 0.22
+              show_icon: true
+              show_name: true
+              show_state: false
+              show_label: true
+              tap_action:
+                action: more-info
+              name: |-
+                [[[
+                  const greek = states["input_select.k10_language"]?.state === "el-GR";
+                  return greek ? "Κόστος τώρα" : "Kosten jetzt";
+                ]]]
+              label: |-
+                [[[
+                          const rawState = entity?.state;
+                          const raw = Number(rawState);
+                          const unit = entity?.attributes?.unit_of_measurement || "W";
+                          const price = Number(variables.strompreis_eur_kwh);
+                          if (!rawState || ["unknown", "unavailable"].includes(rawState) || !Number.isFinite(raw) || !Number.isFinite(price)) {
+                            return states["input_select.k10_language"]?.state === "el-GR" ? "▲ Λείπει αισθητήρας ισχύος" : "▲ Leistungssensor fehlt";
+                          }
+                          const kw = unit.toLowerCase() === "kw" ? raw : raw / 1000;
+                          return `${(kw * price).toFixed(2).replace(".", ",")} €/h`;
+                        ]]]
+              styles:
+                card:
+                  - height: 54px
+                  - background: rgba(255,255,255,.92)
+                  - border: 1px solid rgba(90,95,105,.10)
+                  - border-radius: 17px
+                  - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+                  - padding: 8px 12px
+                  - min-width: "0"
+                  - overflow: hidden
+                  - min-width: "0"
+                  - overflow: hidden
+                grid:
+                  - grid-template-areas: "\"i n\" \"i l\""
+                  - grid-template-columns: 40px 1fr
+                  - grid-template-rows: min-content min-content
+                icon:
+                  - width: 28px
+                  - color: "#4CAF50"
+                name:
+                  - justify-self: start
+                  - color: "#1F2329"
+                  - font-size: 18px
+                  - font-weight: "780"
+                label:
+                  - justify-self: start
+                  - color: "#1F2329"
+                  - font-size: 19px
+                  - font-weight: "800"
+              triggers_update:
+                - input_select.k10_language
+            - type: custom:button-card
+              template:
+                - header_tile
+                - k10_auto_icon
+              variables:
+                k10_icon_role: power
+              name: |-
+                [[[
+                  const raw = Number(entity?.state);
+                  const unit = entity?.attributes?.unit_of_measurement || "W";
+                  if (!Number.isFinite(raw)) return "—";
+                  if (unit.toLowerCase() === "kw") return `${raw.toFixed(2)} kW`;
+                  return raw >= 1000 ? `${(raw / 1000).toFixed(2)} kW` : `${Math.round(raw)} W`;
+                ]]]
+              label: |-
+                [[[
+                  const greek = states["input_select.k10_language"]?.state === "el-GR";
+                  return greek ? "Τρέχουσα ισχύς" : "Aktuelle Leistung";
+                ]]]
+              styles:
+                icon:
+                  - color: "#7B61FF"
+                card:
+                  - height: 54px
+                  - min-width: "0"
+                  - overflow: hidden
+                  - min-width: "0"
+                  - overflow: hidden
+              entity: sensor.strom_aktuell
+              triggers_update:
+                - sensor.strom_aktuell
+                - input_select.k10_language
+            - type: custom:button-card
+              template:
+                - header_tile
+                - k10_auto_icon
+              variables:
+                k10_icon_role: energy
+              name: 9,2 kWh
+              label: |-
+                [[[
+                  const greek = states["input_select.k10_language"]?.state === "el-GR";
+                  return greek ? "Ενέργεια σήμερα" : "Energie heute";
+                ]]]
+              styles:
+                icon:
+                  - color: "#2F80ED"
+                card:
+                  - height: 54px
+                  - min-width: "0"
+                  - overflow: hidden
+                  - min-width: "0"
+                  - overflow: hidden
+              triggers_update:
+                - input_select.k10_language
+            - type: custom:button-card
+              entity: input_select.k10_language
+              show_icon: false
+              show_name: false
+              show_state: false
+              show_label: false
+              tap_action:
+                action: call-service
+                service: input_select.select_option
+                service_data:
+                  entity_id: input_select.k10_language
+                  option: |-
+                    [[[
+                      return entity?.state === "el-GR" ? "de-CH" : "el-GR";
+                    ]]]
+              hold_action:
+                action: none
+              custom_fields:
+                flag: |-
+                  [[[
+                    const greek = entity?.state === "el-GR";
+                    return `<span title="${greek ? "Zu Deutsch wechseln" : "Zu Griechisch wechseln"}">${greek ? "🇨🇭" : "🇬🇷"}</span>`;
+                  ]]]
+              styles:
+                card:
+                  - height: 54px
+                  - min-width: "0"
+                  - overflow: hidden
+                  - background: rgba(255,255,255,.92)
+                  - border: 1px solid rgba(90,95,105,.10)
+                  - border-radius: 17px
+                  - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+                  - padding: 0
+                  - cursor: pointer
+                grid:
+                  - grid-template-areas: "\"flag\""
+                  - grid-template-columns: 1fr
+                  - grid-template-rows: 1fr
+                custom_fields:
+                  flag:
+                    - justify-self: center
+                    - align-self: center
+                    - font-size: 30px
+                    - line-height: 1
+              triggers_update:
+                - input_select.k10_language
+      - type: custom:button-card
+        card_mod:
+          style: |
+            ha-card {
+              position: relative;
+              left: 1px;
+              top: 1px;
+            }
+        view_layout:
+          grid-area: weather
+          style:
+            min-width: "0"
+            max-width: 100%
+            min-height: "0"
+            overflow: hidden
+        show_icon: false
+        show_name: false
+        show_state: false
+        show_label: false
+        tap_action:
+          action: none
+        triggers_update:
+          - weather.forecast_home
+          - sensor.seatemperatures_volos_today
+          - sensor.k10_wettervorhersage
+          - input_select.k10_language
+        styles:
+          card:
+            - height: 145px
+            - background: rgba(255,255,255,.92)
+            - border: 1px solid rgba(90,95,105,.10)
+            - border-radius: 18px
+            - box-shadow: 0 4px 14px rgba(40,42,48,.07)
+            - padding: 10px 14px
+            - overflow: hidden
+            - box-sizing: border-box
+            - min-width: "0"
+          grid:
+            - grid-template-areas: "\"today forecast1 forecast2 forecast3\""
+            - grid-template-columns: 1.85fr 1fr 1fr 1fr
+            - grid-template-rows: 1fr
+            - column-gap: 8px
+          custom_fields:
+            today:
+              - align-self: stretch
+            forecast1:
+              - align-self: stretch
+            forecast2:
+              - align-self: stretch
+            forecast3:
+              - align-self: stretch
+        custom_fields:
+          today: |
+            [[[
+              const weather = states['weather.forecast_home'];
+              const forecast =
+                states['sensor.k10_wettervorhersage']?.attributes?.forecast ?? [];
+              const item = forecast[0] ?? {};
+
+              const icons = {
+                'clear-night': '🌙',
+                cloudy: '☁️',
+                fog: '🌫️',
+                hail: '🌨️',
+                lightning: '⛈️',
+                'lightning-rainy': '⛈️',
+                partlycloudy: '⛅',
+                pouring: '🌧️',
+                rainy: '🌧️',
+                snowy: '❄️',
+                'snowy-rainy': '🌨️',
+                sunny: '☀️',
+                windy: '🌬️',
+                'windy-variant': '🌬️'
+              };
+
+              const fmt = value => {
+                const number = Number(value);
+                return Number.isFinite(number)
+                  ? number.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                  : '—';
+              };
+
+              const high = Number(item.temperature);
+              const low = Number(item.templow);
+              const humidity = Number(weather?.attributes?.humidity);
+              const bearing = Number(weather?.attributes?.wind_bearing);
+              const windRaw = Number(weather?.attributes?.wind_speed);
+              const windUnit = weather?.attributes?.wind_speed_unit ?? '';
+              const uv = Number(weather?.attributes?.uv_index);
+              const precipitation = Number(item.precipitation);
+              const precipitationUnit = 'mm';
+              const seaTemperature = Number(states['sensor.seatemperatures_volos_today']?.state);
+              const condition =
+                item.condition ?? weather?.state ?? 'unknown';
+
+              const directions = ['N', 'NO', 'O', 'SO', 'S', 'SW', 'W', 'NW'];
+              const direction = Number.isFinite(bearing)
+                ? directions[Math.round(bearing / 45) % 8]
+                : '—';
+
+              const wind = Number.isFinite(windRaw)
+                ? Math.round(windUnit === 'mph' ? windRaw * 1.60934 : windRaw)
+                : '—';
+
+              return `
+                <div style="
+                  height:100%;
+                  display:flex;
+                  flex-direction:column;
+                  justify-content:center;
+                  padding-right:12px;
+                  border-right:1px solid rgba(80,85,95,.10);
+                ">
+                  <div style="
+                    display:flex;
+                    align-items:center;
+                    justify-content:space-between;
+                    gap:12px;
+                    margin-bottom:10px;
+                  ">
+                    <div style="
+                      font-size:13px;
+                      font-weight:800;
+                      color:#24282E;
+                    ">${states["input_select.k10_language"]?.state === "el-GR" ? "ΣΗΜΕΡΑ" : "HEUTE"}</div>
+                    <div style="
+                      font-size:25px;
+                      font-weight:800;
+                      color:#1F2329;
+                    ">${fmt(high)}° / ${fmt(low)}°</div>
+                    <div style="font-size:29px;line-height:1">
+                      ${icons[condition] ?? '🌤️'}
+                    </div>
+                  </div>
+
+                  <div style="
+                    display:grid;
+                    grid-template-columns:repeat(5,1fr);
+                    border-top:1px solid rgba(80,85,95,.10);
+                    padding-top:10px;
+                  ">
+                    <div style="text-align:center">
+                      <div style="font-size:11px;color:#737A84">${states["input_select.k10_language"]?.state === "el-GR" ? "💧 Υγρασία" : "💧 Luftfeuchtigkeit"}</div>
+                      <div style="font-size:14px;font-weight:800;color:#1F2329">
+                        ${fmt(humidity)} %
+                      </div>
+                    </div>
+
+                    <div style="text-align:center;border-left:1px solid rgba(80,85,95,.08)">
+                      <div style="font-size:11px;color:#737A84">${states["input_select.k10_language"]?.state === "el-GR" ? "🌬️ Άνεμος" : "🌬️ Wind"}</div>
+                      <div style="font-size:14px;font-weight:800;color:#1F2329">
+                        ${direction} · ${wind} km/h
+                      </div>
+                    </div>
+
+                    <div style="text-align:center;border-left:1px solid rgba(80,85,95,.08)">
+                      <div style="font-size:11px;color:#737A84">☀️ UV</div>
+                      <div style="font-size:14px;font-weight:800;color:#1F2329">
+                        ${fmt(uv)}
+                      </div>
+                    </div>
+
+                    <div style="text-align:center;border-left:1px solid rgba(80,85,95,.08)">
+                      <div style="font-size:11px;color:#737A84">${states["input_select.k10_language"]?.state === "el-GR" ? "🌧️ Βροχή" : "🌧️ Regen"}</div>
+                      <div style="font-size:14px;font-weight:800;color:#1F2329">
+                        ${fmt(precipitation)} ${precipitationUnit}
+                      </div>
+                    </div>
+
+                    <div style="text-align:center;border-left:1px solid rgba(80,85,95,.08)">
+                      <div style="font-size:11px;color:#737A84">${states["input_select.k10_language"]?.state === "el-GR" ? "🌊 Θάλασσα" : "🌊 Meer"}</div>
+                      <div style="font-size:14px;font-weight:800;color:#1F2329">
+                        ${fmt(seaTemperature)} °C
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              `;
+            ]]]
+          forecast1: |
+            [[[
+              const forecast =
+                states['sensor.k10_wettervorhersage']?.attributes?.forecast ?? [];
+              const weather = states['weather.forecast_home'];
+              const item = forecast[1] ?? {};
+
+              const icons = {
+                'clear-night': '🌙',
+                cloudy: '☁️',
+                fog: '🌫️',
+                hail: '🌨️',
+                lightning: '⛈️',
+                'lightning-rainy': '⛈️',
+                partlycloudy: '⛅',
+                pouring: '🌧️',
+                rainy: '🌧️',
+                snowy: '❄️',
+                'snowy-rainy': '🌨️',
+                sunny: '☀️',
+                windy: '🌬️',
+                'windy-variant': '🌬️'
+              };
+
+              const fmt = value => {
+                const number = Number(value);
+                return Number.isFinite(number)
+                  ? number.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                  : '—';
+              };
+
+              const date = item.datetime ? new Date(item.datetime) : null;
+              const dayName = date && !Number.isNaN(date.getTime())
+                ? date.toLocaleDateString(states['input_select.k10_language']?.state || 'de-CH', { weekday: 'long' }).toUpperCase()
+                : 'MORGEN';
+
+              const windRaw = Number(item.wind_speed);
+              const windUnit = weather?.attributes?.wind_speed_unit ?? '';
+              const wind = Number.isFinite(windRaw)
+                ? Math.round(windUnit === 'mph' ? windRaw * 1.60934 : windRaw)
+                : '—';
+
+              return `
+                <div style="
+                  height:100%;
+                  display:flex;
+                  flex-direction:column;
+                  justify-content:center;
+                  align-items:center;
+                  border-right:1px solid rgba(80,85,95,.10);
+                ">
+                  <div style="font-size:13px;font-weight:800;color:#24282E">
+                    ${dayName}
+                  </div>
+                  <div style="font-size:32px;margin:4px 0">
+                    ${icons[item.condition] ?? '🌤️'}
+                  </div>
+                  <div style="font-size:19px;font-weight:800;color:#1F2329">
+                    ${fmt(item.temperature)}° / ${fmt(item.templow)}°
+                  </div>
+                  <div style="font-size:11px;color:#737A84;margin-top:6px">
+                    🌬 ${wind} km/h &nbsp; 💧 ${fmt(item.precipitation)}
+                    mm
+                  </div>
+                </div>
+              `;
+            ]]]
+          forecast2: |
+            [[[
+              const forecast =
+                states['sensor.k10_wettervorhersage']?.attributes?.forecast ?? [];
+              const weather = states['weather.forecast_home'];
+              const item = forecast[2] ?? {};
+
+              const icons = {
+                'clear-night': '🌙',
+                cloudy: '☁️',
+                fog: '🌫️',
+                hail: '🌨️',
+                lightning: '⛈️',
+                'lightning-rainy': '⛈️',
+                partlycloudy: '⛅',
+                pouring: '🌧️',
+                rainy: '🌧️',
+                snowy: '❄️',
+                'snowy-rainy': '🌨️',
+                sunny: '☀️',
+                windy: '🌬️',
+                'windy-variant': '🌬️'
+              };
+
+              const fmt = value => {
+                const number = Number(value);
+                return Number.isFinite(number)
+                  ? number.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                  : '—';
+              };
+
+              const date = item.datetime ? new Date(item.datetime) : null;
+              const dayName = date && !Number.isNaN(date.getTime())
+                ? date.toLocaleDateString(states['input_select.k10_language']?.state || 'de-CH', { weekday: 'long' }).toUpperCase()
+                : 'ÜBERMORGEN';
+
+              const windRaw = Number(item.wind_speed);
+              const windUnit = weather?.attributes?.wind_speed_unit ?? '';
+              const wind = Number.isFinite(windRaw)
+                ? Math.round(windUnit === 'mph' ? windRaw * 1.60934 : windRaw)
+                : '—';
+
+              return `
+                <div style="
+                  height:100%;
+                  display:flex;
+                  flex-direction:column;
+                  justify-content:center;
+                  align-items:center;
+                  border-right:1px solid rgba(80,85,95,.10);
+                ">
+                  <div style="font-size:13px;font-weight:800;color:#24282E">
+                    ${dayName}
+                  </div>
+                  <div style="font-size:32px;margin:4px 0">
+                    ${icons[item.condition] ?? '🌤️'}
+                  </div>
+                  <div style="font-size:19px;font-weight:800;color:#1F2329">
+                    ${fmt(item.temperature)}° / ${fmt(item.templow)}°
+                  </div>
+                  <div style="font-size:11px;color:#737A84;margin-top:6px">
+                    🌬 ${wind} km/h &nbsp; 💧 ${fmt(item.precipitation)}
+                    mm
+                  </div>
+                </div>
+              `;
+            ]]]
+          forecast3: |
+            [[[
+              const forecast =
+                states['sensor.k10_wettervorhersage']?.attributes?.forecast ?? [];
+              const weather = states['weather.forecast_home'];
+              const item = forecast[3] ?? {};
+
+              const icons = {
+                'clear-night': '🌙',
+                cloudy: '☁️',
+                fog: '🌫️',
+                hail: '🌨️',
+                lightning: '⛈️',
+                'lightning-rainy': '⛈️',
+                partlycloudy: '⛅',
+                pouring: '🌧️',
+                rainy: '🌧️',
+                snowy: '❄️',
+                'snowy-rainy': '🌨️',
+                sunny: '☀️',
+                windy: '🌬️',
+                'windy-variant': '🌬️'
+              };
+
+              const fmt = value => {
+                const number = Number(value);
+                return Number.isFinite(number)
+                  ? number.toLocaleString('en-US', { maximumFractionDigits: 1 })
+                  : '—';
+              };
+
+              const date = item.datetime ? new Date(item.datetime) : null;
+              const dayName = date && !Number.isNaN(date.getTime())
+                ? date.toLocaleDateString(states['input_select.k10_language']?.state || 'de-CH', { weekday: 'long' }).toUpperCase()
+                : '3. TAG';
+
+              const windRaw = Number(item.wind_speed);
+              const windUnit = weather?.attributes?.wind_speed_unit ?? '';
+              const wind = Number.isFinite(windRaw)
+                ? Math.round(windUnit === 'mph' ? windRaw * 1.60934 : windRaw)
+                : '—';
+
+              return `
+                <div style="
+                  height:100%;
+                  display:flex;
+                  flex-direction:column;
+                  justify-content:center;
+                  align-items:center;
+                ">
+                  <div style="font-size:13px;font-weight:800;color:#24282E">
+                    ${dayName}
+                  </div>
+                  <div style="font-size:32px;margin:4px 0">
+                    ${icons[item.condition] ?? '🌤️'}
+                  </div>
+                  <div style="font-size:19px;font-weight:800;color:#1F2329">
+                    ${fmt(item.temperature)}° / ${fmt(item.templow)}°
+                  </div>
+                  <div style="font-size:11px;color:#737A84;margin-top:6px">
+                    🌬 ${wind} km/h &nbsp; 💧 ${fmt(item.precipitation)}
+                    mm
+                  </div>
+                </div>
+              `;
+            ]]]
+      - type: custom:button-card
+        # K10-SUCHE: DEVICE-OFFSET row-x=0 row-y=4 card-x=0 card-y=0
+        card_mod:
+          style: |
+            ha-card {
+              position: relative;
+              left: 0px;
+              top: 4px;
+            }
+        view_layout:
+          grid-area: washer
+          style:
+            min-width: "0"
+            max-width: 100%
+            min-height: "0"
+            overflow: hidden
+        template: appliance
+        entity: sensor.waschmaschine
+        triggers_update:
+          - sensor.waschmaschine
+          - sensor.waschmaschine_programm
+          - sensor.waschmaschine_programmphase
+          - sensor.waschmaschine_verbleibende_zeit
+          - sensor.waschmaschine_verstrichene_zeit
+          - sensor.waschmaschine_ende
+          - sensor.waschmaschine_schleuderdrehzahl
+          - sensor.waschmaschine_solltemperatur
+          - binary_sensor.waschmaschine_tur
+          - binary_sensor.waschmaschine_problem
+        name: Waschmaschine
+        show_icon: false
+        show_label: false
+        extra_styles: |
+          @keyframes washingmachine-soft-pulse {
+            0%, 100% {
+              box-shadow:
+                0 0 0 1px rgba(46, 155, 97, 0.16),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+            50% {
+              box-shadow:
+                0 0 0 2px rgba(46, 155, 97, 0.42),
+                0 0 18px rgba(46, 155, 97, 0.20),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+          }
+        custom_fields:
+          device_icon: |
+            <svg viewBox="0 0 80 96" width="66" height="82" aria-hidden="true">
+              <rect x="8" y="4" width="64" height="88" rx="7"
+                    fill="none" stroke="#2F80ED" stroke-width="3"/>
+              <line x1="8" y1="22" x2="72" y2="22"
+                    stroke="#2F80ED" stroke-width="3"/>
+              <circle cx="19" cy="13" r="2.5" fill="#2F80ED"/>
+              <circle cx="29" cy="13" r="2.5" fill="#2F80ED"/>
+              <rect x="45" y="10" width="18" height="6" rx="2"
+                    fill="none" stroke="#2F80ED" stroke-width="2"/>
+              <circle cx="40" cy="56" r="23"
+                    fill="none" stroke="#2F80ED" stroke-width="3"/>
+              <circle cx="40" cy="56" r="17"
+                    fill="none" stroke="#2F80ED" stroke-width="2"/>
+              <path d="M25 57c6-7 12 6 20-1s11 1 12 4"
+                    fill="none" stroke="#2F80ED" stroke-width="2.5"
+                    stroke-linecap="round"/>
+            </svg>
+          status: |
+            [[[
+              const status =
+                states['sensor.waschmaschine']?.state ?? 'unknown';
+
+              const phase =
+                states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+              const problem =
+                states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+              const doorOpen =
+                states['binary_sensor.waschmaschine_tur']?.state === 'on';
+
+              if (
+                problem ||
+                status === 'failure' ||
+                status === 'service'
+              ) {
+                return '■ STÖRUNG';
+              }
+
+              if (status === 'off') {
+                return '■ AUS';
+              }
+
+              if (
+                status === 'not_connected' ||
+                status === 'unavailable' ||
+                status === 'unknown'
+              ) {
+                return '■ OFFLINE';
+              }
+
+              if (
+                status === 'program_ended' ||
+                phase === 'finished'
+              ) {
+                return doorOpen ? '■ TÜR OFFEN' : '■ FERTIG';
+              }
+
+              if (
+                status === 'pause' ||
+                status === 'program_interrupted' ||
+                phase === 'paused' ||
+                phase === 'rinse_hold'
+              ) {
+                return '■ PAUSIERT';
+              }
+
+              if (
+                status === 'programmed' ||
+                status === 'reserved' ||
+                status === 'waiting_to_start'
+              ) {
+                return '■ GEPLANT';
+              }
+
+              if (
+                status === 'in_use' ||
+                [
+                  'pre_wash',
+                  'main_wash',
+                  'rinse',
+                  'spin',
+                  'drain',
+                  'anti_crease',
+                  'soak',
+                  'steam_smoothing',
+                  'cleaning',
+                  'cooling_down',
+                  'hygiene'
+                ].includes(phase)
+              ) {
+                return '■ LÄUFT';
+              }
+
+              return '■ BEREIT';
+            ]]]
+          program: |
+            [[[
+              const program =
+                states['sensor.waschmaschine_programm']?.state ?? 'no_program';
+
+              const phase =
+                states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+              const programs = {
+                no_program: 'Kein Programm',
+                automatic_plus: 'Automatic Plus',
+                bed_linen: 'Bettwäsche',
+                clean_machine: 'Maschine reinigen',
+                cottons: 'Baumwolle',
+                cottons_eco: 'Baumwolle Eco',
+                cottons_hygiene: 'Baumwolle Hygiene',
+                curtains: 'Gardinen',
+                dark_garments: 'Dunkle Wäsche',
+                dark_jeans: 'Dunkle Wäsche / Jeans',
+                delicates: 'Feinwäsche',
+                denim: 'Jeans',
+                down_duvets: 'Daunendecken',
+                down_filled_items: 'Daunen',
+                drain_spin: 'Pumpen / Schleudern',
+                easy_care: 'Pflegeleicht',
+                eco_40_60: 'Eco 40–60',
+                express_20: 'Express 20',
+                minimum_iron: 'Pflegeleicht',
+                normal: 'Normal',
+                outdoor_garments: 'Outdoor',
+                outerwear: 'Outdoor',
+                pillows: 'Kopfkissen',
+                pre_ironing: 'Vorbügeln',
+                proofing: 'Imprägnieren',
+                quick_intense: 'QuickIntenseWash',
+                quick_power_wash: 'QuickPowerWash',
+                rinse: 'Spülen',
+                separate_rinse_starch: 'Spülen / Stärken',
+                shirts: 'Oberhemden',
+                silks: 'Seide',
+                sportswear: 'Sportwäsche',
+                steam_care: 'Dampfpflege',
+                trainers: 'Sportschuhe',
+                woollens: 'Wolle'
+              };
+
+              const phases = {
+                not_running: '',
+                automatic_start: 'Automatischer Start',
+                pre_wash: 'Vorwäsche',
+                main_wash: 'Hauptwäsche',
+                rinse: 'Spülen',
+                rinse_hold: 'Spülstopp',
+                spin: 'Schleudern',
+                drain: 'Abpumpen',
+                soak: 'Einweichen',
+                steam_smoothing: 'Dampfglätten',
+                anti_crease: 'Knitterschutz',
+                cleaning: 'Reinigung',
+                cooling_down: 'Abkühlen',
+                hygiene: 'Hygiene',
+                paused: 'Pausiert',
+                finished: 'Programm beendet',
+                cancelled: 'Abgebrochen'
+              };
+
+              const programText =
+                programs[program] ??
+                program
+                  .replaceAll('_', ' ')
+                  .replace(/\b\w/g, char => char.toUpperCase());
+
+              const phaseText =
+                phases[phase] ??
+                phase
+                  .replaceAll('_', ' ')
+                  .replace(/\b\w/g, char => char.toUpperCase());
+
+              if (program === 'no_program' && !phaseText) {
+                return 'Bereit';
+              }
+
+              return phaseText
+                ? `${programText} · ${phaseText}`
+                : programText;
+            ]]]
+          value: |
+            [[[
+              const status =
+                states['sensor.waschmaschine']?.state ?? 'unknown';
+
+              const phase =
+                states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+              const problem =
+                states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+              const doorOpen =
+                states['binary_sensor.waschmaschine_tur']?.state === 'on';
+
+              const remaining = Number(
+                states['sensor.waschmaschine_verbleibende_zeit']?.state
+              );
+
+              if (
+                problem ||
+                status === 'failure' ||
+                status === 'service'
+              ) {
+                return '!';
+              }
+
+              if (status === 'off') {
+                return 'Aus';
+              }
+
+              if (
+                status === 'not_connected' ||
+                status === 'unavailable' ||
+                status === 'unknown'
+              ) {
+                return 'Offline';
+              }
+
+              if (
+                status === 'program_ended' ||
+                phase === 'finished'
+              ) {
+                return doorOpen ? 'Offen' : 'Fertig';
+              }
+
+              if (Number.isFinite(remaining) && remaining >= 0) {
+                const hours = Math.floor(remaining / 60);
+                const minutes = Math.round(remaining % 60);
+
+                if (hours > 0) {
+                  return `${hours}:${String(minutes).padStart(2, '0')} h`;
+                }
+
+                return `${minutes} min`;
+              }
+
+              return 'Bereit';
+            ]]]
+          progress: |
+            [[[
+              const status =
+                states['sensor.waschmaschine']?.state ?? 'unknown';
+
+              const phase =
+                states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+              const problem =
+                states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+              const elapsed = Number(
+                states['sensor.waschmaschine_verstrichene_zeit']?.state
+              );
+
+              const remaining = Number(
+                states['sensor.waschmaschine_verbleibende_zeit']?.state
+              );
+
+              let progress = 0;
+
+              if (
+                Number.isFinite(elapsed) &&
+                Number.isFinite(remaining) &&
+                elapsed + remaining > 0
+              ) {
+                progress = Math.round(
+                  (elapsed / (elapsed + remaining)) * 100
+                );
+              }
+
+              if (
+                status === 'program_ended' ||
+                phase === 'finished'
+              ) {
+                progress = 100;
+              }
+
+              progress = Math.max(0, Math.min(100, progress));
+
+              let color = '#2F80ED';
+
+              if (
+                problem ||
+                status === 'failure' ||
+                status === 'service'
+              ) {
+                color = '#D64545';
+              } else if (
+                status === 'pause' ||
+                phase === 'paused' ||
+                phase === 'rinse_hold'
+              ) {
+                color = '#E6A700';
+              } else if (
+                status === 'program_ended' ||
+                phase === 'finished'
+              ) {
+                color = '#2E9B61';
+              } else if (
+                status === 'off' ||
+                status === 'not_connected' ||
+                status === 'unavailable'
+              ) {
+                color = '#7A828D';
+              }
+
+              return `
+                <div style="
+                  width:100%;
+                  height:8px;
+                  background:#203046;
+                  border-radius:99px;
+                  overflow:hidden;
+                ">
+                  <div style="
+                    width:${progress}%;
+                    height:100%;
+                    background:${color};
+                    border-radius:99px;
+                    transition:width .4s ease;
+                  "></div>
+                </div>
+              `;
+            ]]]
+          meta: |
+            [[[
+              const status =
+                states['sensor.waschmaschine']?.state ?? 'unknown';
+
+              const phase =
+                states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+              const problem =
+                states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+              const doorOpen =
+                states['binary_sensor.waschmaschine_tur']?.state === 'on';
+
+              const elapsed = Number(
+                states['sensor.waschmaschine_verstrichene_zeit']?.state
+              );
+
+              const remaining = Number(
+                states['sensor.waschmaschine_verbleibende_zeit']?.state
+              );
+
+              const rpm = Number(
+                states['sensor.waschmaschine_schleuderdrehzahl']?.state
+              );
+
+              const temperatureState =
+                states['sensor.waschmaschine_solltemperatur'];
+
+              const temperatureValue = Number(
+                temperatureState?.state
+              );
+
+              const endState =
+                states['sensor.waschmaschine_ende']?.state;
+
+              if (
+                problem ||
+                status === 'failure' ||
+                status === 'service'
+              ) {
+                return 'Waschmaschine prüfen';
+              }
+
+              if (status === 'off') {
+                return 'Waschmaschine ausgeschaltet';
+              }
+
+              if (
+                status === 'not_connected' ||
+                status === 'unavailable' ||
+                status === 'unknown'
+              ) {
+                return 'Keine Verbindung';
+              }
+
+              if (
+                status === 'program_ended' ||
+                phase === 'finished'
+              ) {
+                if (doorOpen) {
+                  return 'Tür offen · Wäsche entnehmen';
+                }
+
+                if (
+                  endState &&
+                  !['unknown', 'unavailable', 'none'].includes(endState)
+                ) {
+                  const end = new Date(endState);
+
+                  if (!Number.isNaN(end.getTime())) {
+                    const minutesSince = Math.max(
+                      0,
+                      Math.floor((Date.now() - end.getTime()) / 60000)
+                    );
+
+                    if (minutesSince > 0) {
+                      return `Fertig seit ${minutesSince} min · Wäsche entnehmen`;
+                    }
+                  }
+                }
+
+                return 'Programm beendet · Wäsche entnehmen';
+              }
+
+              if (
+                status === 'pause' ||
+                status === 'program_interrupted' ||
+                phase === 'paused'
+              ) {
+                return 'Programm pausiert';
+              }
+
+              const parts = [];
+
+              if (
+                Number.isFinite(elapsed) &&
+                Number.isFinite(remaining) &&
+                elapsed + remaining > 0
+              ) {
+                const progress = Math.round(
+                  (elapsed / (elapsed + remaining)) * 100
+                );
+
+                parts.push(`Fortschritt ${progress} %`);
+              }
+
+              if (
+                Number.isFinite(temperatureValue) &&
+                temperatureValue > 0
+              ) {
+                const unit =
+                  temperatureState?.attributes?.unit_of_measurement;
+
+                let temperatureC = temperatureValue;
+
+                if (unit === '°F') {
+                  temperatureC =
+                    (temperatureValue - 32) * 5 / 9;
+                }
+
+                parts.push(`${Math.round(temperatureC)} °C`);
+              }
+
+              if (Number.isFinite(rpm) && rpm > 0) {
+                parts.push(
+                  `Schleudern ${rpm.toLocaleString('de-DE')} U/min`
+                );
+              }
+
+              if (
+                endState &&
+                !['unknown', 'unavailable', 'none'].includes(endState)
+              ) {
+                const end = new Date(endState);
+
+                if (!Number.isNaN(end.getTime())) {
+                  parts.push(
+                    `Fertig um ${end.toLocaleTimeString('de-DE', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}`
+                  );
+                }
+              }
+
+              if (doorOpen) {
+                parts.push('Tür offen');
+              }
+
+              return parts.length
+                ? parts.join(' · ')
+                : 'Waschmaschine bereit';
+            ]]]
+        styles:
+          custom_fields:
+            device_icon:
+              - justify-self: center
+              - align-self: center
+              - width: 72px
+              - height: 86px
+              - display: flex
+              - align-items: center
+              - justify-content: center
+            status:
+              - color: |
+                  [[[
+                    const status =
+                      states['sensor.waschmaschine']?.state;
+
+                    const phase =
+                      states['sensor.waschmaschine_programmphase']?.state;
+
+                    const problem =
+                      states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+                    if (
+                      problem ||
+                      status === 'failure' ||
+                      status === 'service'
+                    ) {
+                      return '#D64545';
+                    }
+
+                    if (
+                      status === 'program_ended' ||
+                      phase === 'finished'
+                    ) {
+                      return '#2E9B61';
+                    }
+
+                    if (
+                      status === 'pause' ||
+                      phase === 'paused' ||
+                      phase === 'rinse_hold'
+                    ) {
+                      return '#E6A700';
+                    }
+
+                    if (
+                      status === 'off' ||
+                      status === 'not_connected' ||
+                      status === 'unavailable'
+                    ) {
+                      return '#7A828D';
+                    }
+
+                    return '#2F80ED';
+                  ]]]
+              - background: |
+                  [[[
+                    const status =
+                      states['sensor.waschmaschine']?.state;
+
+                    const phase =
+                      states['sensor.waschmaschine_programmphase']?.state;
+
+                    const problem =
+                      states['binary_sensor.waschmaschine_problem']?.state === 'on';
+
+                    if (
+                      problem ||
+                      status === 'failure' ||
+                      status === 'service'
+                    ) {
+                      return 'rgba(214,69,69,.10)';
+                    }
+
+                    if (
+                      status === 'program_ended' ||
+                      phase === 'finished'
+                    ) {
+                      return 'rgba(46,155,97,.10)';
+                    }
+
+                    if (
+                      status === 'pause' ||
+                      phase === 'paused' ||
+                      phase === 'rinse_hold'
+                    ) {
+                      return 'rgba(230,167,0,.12)';
+                    }
+
+                    if (
+                      status === 'off' ||
+                      status === 'not_connected' ||
+                      status === 'unavailable'
+                    ) {
+                      return 'rgba(122,130,141,.10)';
+                    }
+
+                    return 'rgba(47,128,237,.10)';
+                  ]]]
+              - font-size: 16px
+              - font-weight: "700"
+              - padding: 6px 12px
+              - border-radius: 10px
+              - white-space: nowrap
+            program:
+              - justify-self: start
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+            value:
+              - justify-self: center
+              - align-self: center
+              - color: "#1F2329"
+              - font-size: 34px
+              - font-weight: "800"
+              - line-height: "1"
+              - white-space: nowrap
+            progress:
+              - width: 100%
+              - align-self: center
+              - margin-top: 0px
+            meta:
+              - justify-self: start
+              - align-self: center
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - line-height: "1.25"
+              - padding-top: 3px
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+          card:
+            - height: 190px
+            - min-width: "0"
+            - overflow: hidden
+            - padding-bottom: 10px
+            - animation: |
+                [[[
+                  const status =
+                    states['sensor.waschmaschine']?.state ?? 'unknown';
+
+                  const phase =
+                    states['sensor.waschmaschine_programmphase']?.state ?? 'not_running';
+
+                  const running =
+                    status === 'in_use' ||
+                    [
+                      'pre_wash',
+                      'main_wash',
+                      'rinse',
+                      'spin',
+                      'drain',
+                      'anti_crease',
+                      'soak',
+                      'steam_smoothing',
+                      'cleaning',
+                      'cooling_down',
+                      'hygiene'
+                    ].includes(phase);
+
+                  return running
+                    ? 'washingmachine-soft-pulse 3s ease-in-out infinite'
+                    : 'none';
+                ]]]
+          grid:
+            - grid-template-areas: |
+                "n n status"
+                "program program program"
+                "device_icon value value"
+                "progress progress progress"
+                "meta meta meta"
+            - grid-template-columns: 72px 1fr auto
+            - grid-template-rows: 34px 22px 1fr 9px 25px
+            - column-gap: 10px
+            - row-gap: 5px
+      - type: custom:button-card
+        # K10-SUCHE: DEVICE-OFFSET row-x=0 row-y=4 card-x=0 card-y=0
+        card_mod:
+          style: |
+            ha-card {
+              position: relative;
+              left: 0px;
+              top: 4px;
+            }
+        view_layout:
+          grid-area: oven
+          style:
+            min-width: "0"
+            max-width: 100%
+            min-height: "0"
+            overflow: hidden
+        template: appliance
+        entity: sensor.backofen_betriebszustand
+        triggers_update:
+          - sensor.backofen_betriebszustand
+          - sensor.backofen_aktuelle_garraumtemperatur
+          - number.kuche_backofen_solltemperatur
+          - number.kuche_backofen_dauer
+          - select.backofen_aktives_programm
+          - select.backofen_ausgewahltes_programm
+          - sensor.backofen_programm_fortschritt
+          - sensor.backofen_programm_endzeit
+          - sensor.backofen_tur
+          - binary_sensor.backofen_konnektivitat
+          - binary_sensor.backofen_innenbeleuchtung_aktiv
+          - switch.backofen_einschalter
+          - input_select.k10_language
+        name: |
+          [[[
+            return states['input_select.k10_language']?.state === 'el-GR'
+              ? 'Φούρνος'
+              : 'Backofen';
+          ]]]
+        show_icon: false
+        show_label: false
+        extra_styles: |
+          @keyframes oven-soft-pulse {
+            0%, 100% {
+              box-shadow:
+                0 0 0 1px rgba(230, 138, 46, 0.16),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+            50% {
+              box-shadow:
+                0 0 0 2px rgba(230, 138, 46, 0.42),
+                0 0 18px rgba(230, 138, 46, 0.20),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+          }
+        custom_fields:
+          device_icon: |
+            <svg viewBox="0 0 80 96" width="66" height="82" aria-hidden="true">
+              <rect x="8" y="4" width="64" height="88" rx="7"
+                    fill="none" stroke="#E68A2E" stroke-width="3"/>
+              <line x1="8" y1="24" x2="72" y2="24"
+                    stroke="#E68A2E" stroke-width="3"/>
+              <circle cx="19" cy="14" r="3"
+                    fill="none" stroke="#E68A2E" stroke-width="2"/>
+              <circle cx="31" cy="14" r="3"
+                    fill="none" stroke="#E68A2E" stroke-width="2"/>
+              <circle cx="43" cy="14" r="3"
+                    fill="none" stroke="#E68A2E" stroke-width="2"/>
+              <rect x="53" y="11" width="11" height="6" rx="1.5"
+                    fill="none" stroke="#E68A2E" stroke-width="2"/>
+              <rect x="15" y="32" width="50" height="48" rx="4"
+                    fill="none" stroke="#E68A2E" stroke-width="3"/>
+              <line x1="21" y1="45" x2="59" y2="45"
+                    stroke="#E68A2E" stroke-width="2"/>
+              <line x1="21" y1="58" x2="59" y2="58"
+                    stroke="#E68A2E" stroke-width="2"/>
+              <path d="M24 73h32"
+                    fill="none" stroke="#E68A2E" stroke-width="2.5"
+                    stroke-linecap="round"/>
+            </svg>
+          status: |
+            [[[
+              const greek =
+                states['input_select.k10_language']?.state === 'el-GR';
+
+              const state =
+                states['sensor.backofen_betriebszustand']?.state ?? 'unknown';
+
+              const connected =
+                states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+              const power =
+                states['switch.backofen_einschalter']?.state;
+
+              const door =
+                states['sensor.backofen_tur']?.state;
+
+              if (!connected || state === 'unknown' || state === 'unavailable') {
+                return greek ? '■ ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ' : '■ OFFLINE';
+              }
+
+              if (state === 'error') {
+                return greek ? '■ ΒΛΑΒΗ' : '■ STÖRUNG';
+              }
+
+              if (state === 'actionrequired') {
+                return greek ? '■ ΕΝΕΡΓΕΙΑ' : '■ AKTION';
+              }
+
+              if (state === 'aborting') {
+                return greek ? '■ ΣΤΑΜΑΤΑ' : '■ STOPPT';
+              }
+
+              if (state === 'finished') {
+                return greek ? '■ ΕΤΟΙΜΟ' : '■ FERTIG';
+              }
+
+              if (state === 'pause') {
+                return greek ? '■ ΠΑΥΣΗ' : '■ PAUSIERT';
+              }
+
+              if (state === 'delayedstart') {
+                return greek ? '■ ΠΡΟΓΡΑΜΜΑΤΙΣΜΕΝΟ' : '■ GEPLANT';
+              }
+
+              if (state === 'run') {
+                return door === 'open'
+                  ? (greek ? '■ ΠΟΡΤΑ ΑΝΟΙΧΤΗ' : '■ TÜR OFFEN')
+                  : (greek ? '▲ ΘΕΡΜΑΙΝΕΙ' : '▲ HEIZT');
+              }
+
+              if (
+                state === 'inactive' ||
+                power === 'off'
+              ) {
+                return greek ? '■ OFF' : '■ AUS';
+              }
+
+              return greek ? '■ ΕΤΟΙΜΟΣ' : '■ BEREIT';
+            ]]]
+          program: |
+            [[[
+              const greek =
+                states['input_select.k10_language']?.state === 'el-GR';
+
+              const active =
+                states['select.backofen_aktives_programm']?.state;
+
+              const selected =
+                states['select.backofen_ausgewahltes_programm']?.state;
+
+              const state =
+                states['sensor.backofen_betriebszustand']?.state;
+
+              const durationEntity =
+                states['number.kuche_backofen_dauer'];
+
+              const durationRaw = Number(durationEntity?.state);
+              const durationUnit =
+                durationEntity?.attributes?.unit_of_measurement ?? '';
+
+              const formatDuration = (raw, unit) => {
+                let totalMinutes = raw;
+
+                if (unit === 's') totalMinutes = raw / 60;
+                if (unit === 'h') totalMinutes = raw * 60;
+
+                totalMinutes = Math.max(0, Math.round(totalMinutes));
+
+                const hours = Math.floor(totalMinutes / 60);
+                const minutes = totalMinutes % 60;
+
+                return hours > 0
+                  ? `${hours}:${String(minutes).padStart(2, '0')} h`
+                  : `${minutes} min`;
+              };
+
+              const durationText =
+                Number.isFinite(durationRaw) && durationRaw > 0
+                  ? formatDuration(durationRaw, durationUnit)
+                  : null;
+
+              const rawProgram =
+                active &&
+                !['unknown', 'unavailable', 'none'].includes(active)
+                  ? active
+                  : selected;
+
+              const programs = {
+                cooking_oven_program_heating_mode_hot_air:
+                  greek ? 'Θερμός αέρας' : 'Heißluft',
+
+                cooking_oven_program_heating_mode_top_bottom_heating:
+                  greek ? 'Πάνω/κάτω θέρμανση' : 'Ober-/Unterhitze',
+
+                cooking_oven_program_heating_mode_top_bottom_heating_eco:
+                  greek ? 'Πάνω/κάτω θέρμανση Eco' : 'Ober-/Unterhitze Eco',
+
+                cooking_oven_program_heating_mode_hot_air_grilling:
+                  greek ? 'Γκριλ με αέρα' : 'Umluftgrill',
+
+                cooking_oven_program_heating_mode_pizza_setting:
+                  greek ? 'Πίτσα' : 'Pizza',
+
+                cooking_oven_program_heating_mode_defrost:
+                  greek ? 'Απόψυξη' : 'Auftauen',
+
+                cooking_oven_program_heating_mode_bottom_heating:
+                  greek ? 'Κάτω θέρμανση' : 'Unterhitze',
+
+                cooking_oven_program_heating_mode_pre_heating:
+                  greek ? 'Προθέρμανση' : 'Vorheizen'
+              };
+
+              if (
+                !rawProgram ||
+                ['unknown', 'unavailable', 'none'].includes(rawProgram)
+              ) {
+                const stateText = {
+                  inactive: greek ? 'Δεν επιλέχθηκε πρόγραμμα' : 'Kein Programm gewählt',
+                  ready: greek ? 'Έτοιμος' : 'Bereit',
+                  run: greek ? 'Το πρόγραμμα εκτελείται' : 'Programm läuft',
+                  pause: greek ? 'Σε παύση' : 'Pausiert',
+                  finished: greek ? 'Ολοκληρώθηκε' : 'Fertig',
+                  delayedstart: greek ? 'Προγραμματισμένη έναρξη' : 'Start geplant',
+                  actionrequired: greek ? 'Απαιτείται ενέργεια' : 'Eingriff erforderlich',
+                  error: greek ? 'Σφάλμα' : 'Fehler',
+                  aborting: greek ? 'Τερματίζεται' : 'Wird beendet'
+                };
+
+                const fallback = stateText[state] ??
+                  (greek ? 'Κατάσταση μη διαθέσιμη' : 'Status nicht verfügbar');
+
+                return durationText && ['run', 'pause', 'delayedstart'].includes(state)
+                  ? `${fallback} • ${durationText}`
+                  : fallback;
+              }
+
+              const programText = programs[rawProgram] ??
+                rawProgram
+                  .replace('cooking_oven_program_heating_mode_', '')
+                  .replaceAll('_', ' ')
+                  .replace(/\b\w/g, char => char.toUpperCase());
+
+              return durationText && ['run', 'pause', 'delayedstart'].includes(state)
+                ? `${programText} • ${durationText}`
+                : programText;
+            ]]]
+          value: |
+            [[[
+              const greek =
+                states['input_select.k10_language']?.state === 'el-GR';
+
+              const state =
+                states['sensor.backofen_betriebszustand']?.state ?? 'unknown';
+
+              const connected =
+                states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+              const power =
+                states['switch.backofen_einschalter']?.state;
+
+              const endState =
+                states['sensor.backofen_programm_endzeit']?.state;
+
+              const durationEntity =
+                states['number.kuche_backofen_dauer'];
+
+              const durationRaw = Number(durationEntity?.state);
+              const durationUnit =
+                durationEntity?.attributes?.unit_of_measurement ?? '';
+
+              const currentTemperature = Number(
+                states['sensor.backofen_aktuelle_garraumtemperatur']?.state
+              );
+
+              const formatMinutes = totalMinutes => {
+                const safeMinutes = Math.max(0, Math.round(totalMinutes));
+                const hours = Math.floor(safeMinutes / 60);
+                const minutes = safeMinutes % 60;
+
+                return hours > 0
+                  ? `${hours}:${String(minutes).padStart(2, '0')} h`
+                  : `${minutes} min`;
+              };
+
+              if (!connected || state === 'unknown' || state === 'unavailable') {
+                return greek ? 'Εκτός σύνδεσης' : 'Offline';
+              }
+
+              if (state === 'error') {
+                return '!';
+              }
+
+              if (
+                state === 'inactive' ||
+                power === 'off'
+              ) {
+                return greek ? 'Έτοιμος' : 'Bereit';
+              }
+
+              if (state === 'finished') {
+                return greek ? 'Έτοιμο' : 'Fertig';
+              }
+
+              if (
+                endState &&
+                !['unknown', 'unavailable', 'none'].includes(endState)
+              ) {
+                const end = new Date(endState);
+
+                if (!Number.isNaN(end.getTime())) {
+                  const remainingMinutes = Math.max(
+                    0,
+                    Math.ceil((end.getTime() - Date.now()) / 60000)
+                  );
+
+                  return formatMinutes(remainingMinutes);
+                }
+              }
+
+              if (
+                state === 'run' &&
+                Number.isFinite(durationRaw) &&
+                durationRaw > 0
+              ) {
+                let durationMinutes = durationRaw;
+                if (durationUnit === 's') durationMinutes = durationRaw / 60;
+                if (durationUnit === 'h') durationMinutes = durationRaw * 60;
+                return formatMinutes(durationMinutes);
+              }
+
+              if (state === 'delayedstart') {
+                return greek ? 'Σχεδιασμένο' : 'Geplant';
+              }
+
+              if (state === 'pause') {
+                return greek ? 'Παύση' : 'Pause';
+              }
+
+              if (
+                state === 'run' &&
+                Number.isFinite(currentTemperature)
+              ) {
+                return `${Math.round(currentTemperature)} °C`;
+              }
+
+              if (state === 'run') {
+                return greek ? 'Σε λειτουργία' : 'Läuft';
+              }
+
+              return greek ? 'Έτοιμος' : 'Bereit';
+            ]]]
+          progress: |
+            [[[
+              const state =
+                states['sensor.backofen_betriebszustand']?.state ?? 'unknown';
+
+              const progressRaw =
+                states['sensor.backofen_programm_fortschritt']?.state;
+
+              const connected =
+                states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+              let progress = Number(progressRaw);
+
+              if (!Number.isFinite(progress)) {
+                progress = 0;
+              }
+
+              if (state === 'finished') {
+                progress = 100;
+              }
+
+              progress = Math.max(0, Math.min(100, progress));
+
+              let color = '#E68A2E';
+
+              if (!connected) {
+                color = '#7A828D';
+              } else if (state === 'error') {
+                color = '#D64545';
+              } else if (
+                state === 'pause' ||
+                state === 'delayedstart'
+              ) {
+                color = '#E6A700';
+              } else if (state === 'finished') {
+                color = '#2E9B61';
+              } else if (
+                state === 'inactive'
+              ) {
+                color = '#7A828D';
+              }
+
+              return `
+                <div style="
+                  width:100%;
+                  height:8px;
+                  background:#203046;
+                  border-radius:99px;
+                  overflow:hidden;
+                ">
+                  <div style="
+                    width:${progress}%;
+                    height:100%;
+                    background:${color};
+                    border-radius:99px;
+                    transition:width .4s ease;
+                  "></div>
+                </div>
+              `;
+            ]]]
+          meta: |
+            [[[
+              const greek =
+                states['input_select.k10_language']?.state === 'el-GR';
+
+              const state =
+                states['sensor.backofen_betriebszustand']?.state ?? 'unknown';
+
+              const connected =
+                states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+              const power =
+                states['switch.backofen_einschalter']?.state;
+
+              const door =
+                states['sensor.backofen_tur']?.state;
+
+              const light =
+                states['binary_sensor.backofen_innenbeleuchtung_aktiv']?.state === 'on';
+
+              const progress = Number(
+                states['sensor.backofen_programm_fortschritt']?.state
+              );
+
+              const endState =
+                states['sensor.backofen_programm_endzeit']?.state;
+
+              if (!connected || state === 'unknown' || state === 'unavailable') {
+                return greek ? 'Χωρίς σύνδεση' : 'Keine Verbindung';
+              }
+
+              if (state === 'error') {
+                return greek ? 'Ελέγξτε τον φούρνο' : 'Backofen prüfen';
+              }
+
+              if (
+                state === 'inactive' ||
+                power === 'off'
+              ) {
+                return greek ? 'Ο φούρνος είναι σβηστός' : 'Backofen ausgeschaltet';
+              }
+
+              if (state === 'finished') {
+                return door === 'open'
+                  ? (greek ? 'Πόρτα ανοιχτή · Αφαιρέστε το φαγητό' : 'Tür offen · Speise entnehmen')
+                  : (greek ? 'Το πρόγραμμα ολοκληρώθηκε' : 'Programm beendet');
+              }
+
+              if (state === 'actionrequired') {
+                return greek ? 'Απαιτείται ενέργεια' : 'Bedienung erforderlich';
+              }
+
+              if (state === 'aborting') {
+                return greek ? 'Το πρόγραμμα τερματίζεται' : 'Programm wird beendet';
+              }
+
+              if (state === 'pause') {
+                return greek ? 'Το πρόγραμμα είναι σε παύση' : 'Programm pausiert';
+              }
+
+              if (state === 'delayedstart') {
+                return greek ? 'Η ώρα έναρξης προγραμματίστηκε' : 'Startzeit geplant';
+              }
+
+              const parts = [];
+
+              if (Number.isFinite(progress)) {
+                parts.push(`${greek ? 'Πρόοδος' : 'Fortschritt'} ${Math.round(progress)} %`);
+              }
+
+              if (
+                endState &&
+                !['unknown', 'unavailable', 'none'].includes(endState)
+              ) {
+                const end = new Date(endState);
+
+                if (!Number.isNaN(end.getTime())) {
+                  parts.push(
+                    `${greek ? 'Ολοκληρώνεται στις' : 'Fertig um'} ${end.toLocaleTimeString(greek ? 'el-GR' : 'de-DE', {
+                      hour: '2-digit',
+                      minute: '2-digit'
+                    })}`
+                  );
+                }
+              }
+
+              if (door === 'open') {
+                parts.push(greek ? 'Πόρτα ανοιχτή' : 'Tür offen');
+              } else if (door === 'locked') {
+                parts.push(greek ? 'Πόρτα κλειδωμένη' : 'Tür verriegelt');
+              }
+
+              if (light) {
+                parts.push(greek ? 'Φως αναμμένο' : 'Licht an');
+              }
+
+              return parts.length
+                ? parts.join(' · ')
+                : (greek ? 'Θερμοκρασία θαλάμου' : 'Garraumtemperatur');
+            ]]]
+        styles:
+          custom_fields:
+            device_icon:
+              - justify-self: center
+              - align-self: center
+              - width: 72px
+              - height: 86px
+              - display: flex
+              - align-items: center
+              - justify-content: center
+            status:
+              - color: |
+                  [[[
+                    const state =
+                      states['sensor.backofen_betriebszustand']?.state;
+
+                    const connected =
+                      states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+                    if (!connected) {
+                      return '#7A828D';
+                    }
+
+                    if (state === 'error') {
+                      return '#D64545';
+                    }
+
+                    if (state === 'finished') {
+                      return '#2E9B61';
+                    }
+
+                    if (
+                      state === 'pause' ||
+                      state === 'delayedstart' ||
+                      state === 'actionrequired'
+                    ) {
+                      return '#E6A700';
+                    }
+
+                    if (state === 'inactive') {
+                      return '#7A828D';
+                    }
+
+                    return '#D97A1C';
+                  ]]]
+              - background: |
+                  [[[
+                    const state =
+                      states['sensor.backofen_betriebszustand']?.state;
+
+                    const connected =
+                      states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+                    if (!connected || state === 'inactive') {
+                      return 'rgba(122,130,141,.10)';
+                    }
+
+                    if (state === 'error') {
+                      return 'rgba(214,69,69,.10)';
+                    }
+
+                    if (state === 'finished') {
+                      return 'rgba(46,155,97,.10)';
+                    }
+
+                    if (
+                      state === 'pause' ||
+                      state === 'delayedstart' ||
+                      state === 'actionrequired'
+                    ) {
+                      return 'rgba(230,167,0,.12)';
+                    }
+
+                    return 'rgba(230,138,46,.10)';
+                  ]]]
+              - font-size: 16px
+              - font-weight: "700"
+              - padding: 6px 12px
+              - border-radius: 10px
+              - white-space: nowrap
+            program:
+              - justify-self: start
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+            value:
+              - justify-self: center
+              - align-self: center
+              - color: "#1F2329"
+              - font-size: 34px
+              - font-weight: "800"
+              - line-height: "1"
+              - white-space: nowrap
+            progress:
+              - width: 100%
+              - align-self: center
+              - margin-top: 0px
+            meta:
+              - justify-self: start
+              - align-self: center
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - line-height: "1.25"
+              - padding-top: 3px
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+          card:
+            - height: 190px
+            - min-width: "0"
+            - overflow: hidden
+            - padding-bottom: 10px
+            - animation: |
+                [[[
+                  const state =
+                    states['sensor.backofen_betriebszustand']?.state;
+
+                  const connected =
+                    states['binary_sensor.backofen_konnektivitat']?.state === 'on';
+
+                  return connected && state === 'run'
+                    ? 'oven-soft-pulse 3s ease-in-out infinite'
+                    : 'none';
+                ]]]
+          grid:
+            - grid-template-areas: |
+                "n n status"
+                "program program program"
+                "device_icon value value"
+                "progress progress progress"
+                "meta meta meta"
+            - grid-template-columns: 72px 1fr auto
+            - grid-template-rows: 34px 22px 1fr 9px 25px
+            - column-gap: 10px
+            - row-gap: 5px
+      - type: custom:button-card
+        # K10-SUCHE: DEVICE-OFFSET row-x=0 row-y=4 card-x=0 card-y=0
+        card_mod:
+          style: |
+            ha-card {
+              position: relative;
+              left: 0px;
+              top: 4px;
+            }
+        view_layout:
+          grid-area: dishwasher
+          style:
+            min-width: "0"
+            max-width: 100%
+            min-height: "0"
+            overflow: hidden
+        template: appliance
+        entity: sensor.geschirrspuler_betriebszustand
+        triggers_update:
+          - sensor.geschirrspuler_betriebszustand
+          - select.geschirrspuler_aktives_programm
+          - select.geschirrspuler_ausgewahltes_programm
+          - sensor.geschirrspuler_programm_fortschritt
+          - sensor.geschirrspuler_programm_endzeit
+          - sensor.geschirrspuler_tur
+          - binary_sensor.geschirrspuler_konnektivitat
+          - binary_sensor.geschirrspuler_innenbeleuchtung_aktiv
+          - switch.kuche_geschirrspuler_einschalter
+          - switch.geschirrspuler_vario_speed
+          - switch.geschirrspuler_intensivzone
+          - switch.geschirrspuler_hygiene
+          - switch.geschirrspuler_brillanz_trocknung
+        name: Geschirrspüler
+        show_icon: false
+        show_label: false
+        extra_styles: |
+          @keyframes dishwasher-soft-pulse {
+            0%, 100% {
+              box-shadow:
+                0 0 0 1px rgba(47, 128, 237, 0.16),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+            50% {
+              box-shadow:
+                0 0 0 2px rgba(47, 128, 237, 0.42),
+                0 0 18px rgba(47, 128, 237, 0.20),
+                0 4px 14px rgba(0, 0, 0, 0.08);
+            }
+          }
+        custom_fields:
+          device_icon: |
+            <svg viewBox="0 0 80 96" width="66" height="82" aria-hidden="true">
+              <rect x="8" y="4" width="64" height="88" rx="7"
+                    fill="none" stroke="#2E9B61" stroke-width="3"/>
+              <line x1="8" y1="23" x2="72" y2="23"
+                    stroke="#2E9B61" stroke-width="3"/>
+              <circle cx="19" cy="13.5" r="2.5" fill="#2E9B61"/>
+              <circle cx="29" cy="13.5" r="2.5" fill="#2E9B61"/>
+              <rect x="46" y="10" width="17" height="7" rx="2"
+                    fill="none" stroke="#2E9B61" stroke-width="2"/>
+              <path d="M18 40h44M18 52h44M18 64h44"
+                    fill="none" stroke="#2E9B61" stroke-width="2"/>
+              <path d="M22 35v34M31 35v34M49 35v34M58 35v34"
+                    fill="none" stroke="#2E9B61" stroke-width="1.8"/>
+              <path d="M34 42c0-7 12-7 12 0v19c0 7-12 7-12 0z"
+                    fill="none" stroke="#2E9B61" stroke-width="2.5"/>
+              <line x1="19" y1="80" x2="61" y2="80"
+                    stroke="#2E9B61" stroke-width="2.5"
+                    stroke-linecap="round"/>
+            </svg>
+          status: |
+            [[[
+              const state = states['sensor.geschirrspuler_betriebszustand']?.state ?? 'unknown';
+              const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+              const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+              const door = states['sensor.geschirrspuler_tur']?.state;
+
+              if (!connected || state === 'unknown' || state === 'unavailable') return '■ OFFLINE';
+              if (state === 'error') return '■ STÖRUNG';
+              if (state === 'actionrequired') return '■ AKTION';
+              if (state === 'aborting') return '■ STOPPT';
+              if (state === 'finished') return door === 'open' ? '■ TÜR OFFEN' : '■ FERTIG';
+              if (state === 'pause') return '■ PAUSIERT';
+              if (state === 'delayedstart') return '■ GEPLANT';
+              if (state === 'run') return door === 'open' ? '■ TÜR OFFEN' : '■ LÄUFT';
+              if (state === 'inactive' || power === 'off') return '■ AUS';
+              if (door === 'open') return '■ TÜR OFFEN';
+              return '■ BEREIT';
+            ]]]
+          program: |
+            [[[
+              const active = states['select.geschirrspuler_aktives_programm']?.state;
+              const selected = states['select.geschirrspuler_ausgewahltes_programm']?.state;
+              const state = states['sensor.geschirrspuler_betriebszustand']?.state;
+              const invalid = [undefined, null, '', 'unknown', 'unavailable', 'none'];
+
+              let rawProgram = null;
+              if (!invalid.includes(active)) rawProgram = active;
+              else if (!invalid.includes(selected)) rawProgram = selected;
+
+              const programs = {
+                dishcare_dishwasher_program_auto_2: 'Auto',
+                dishcare_dishwasher_program_eco_50: 'Eco 50 °C',
+                dishcare_dishwasher_program_glas_40: 'Glas 40 °C',
+                dishcare_dishwasher_program_pre_rinse: 'Vorspülen',
+                dishcare_dishwasher_program_intensiv_power: 'Intensiv',
+                dishcare_dishwasher_program_kurz_60: 'Kurz 60 °C',
+                dishcare_dishwasher_program_machine_care: 'Maschinenpflege',
+                dishcare_dishwasher_program_quick_45: 'Schnell 45 °C'
+              };
+
+              if (!rawProgram) {
+                if (state === 'run') return 'Programm läuft';
+                if (state === 'delayedstart') return 'Start geplant';
+                if (state === 'inactive' || states['switch.kuche_geschirrspuler_einschalter']?.state === 'off') return 'Kein Programm';
+                return 'Programm nicht gemeldet';
+              }
+
+              return programs[rawProgram] ??
+                rawProgram
+                  .replace('dishcare_dishwasher_program_', '')
+                  .replaceAll('_', ' ')
+                  .replace(/\b\w/g, char => char.toUpperCase());
+            ]]]
+          value: |
+            [[[
+              const state = states['sensor.geschirrspuler_betriebszustand']?.state ?? 'unknown';
+              const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+              const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+              const door = states['sensor.geschirrspuler_tur']?.state;
+              const endState = states['sensor.geschirrspuler_programm_endzeit']?.state;
+
+              if (!connected || state === 'unknown' || state === 'unavailable') return 'Offline';
+              if (state === 'error') return '!';
+              if (state === 'inactive' || power === 'off') return 'Aus';
+              if (state === 'finished') return door === 'open' ? 'Offen' : 'Fertig';
+              if (state === 'ready' && door === 'open') return 'Offen';
+
+              if (endState && !['unknown', 'unavailable', 'none'].includes(endState)) {
+                const end = new Date(endState);
+                if (!Number.isNaN(end.getTime())) {
+                  const remainingMinutes = Math.max(0, Math.ceil((end.getTime() - Date.now()) / 60000));
+                  const hours = Math.floor(remainingMinutes / 60);
+                  const minutes = remainingMinutes % 60;
+                  return hours > 0
+                    ? `${hours}:${String(minutes).padStart(2, '0')} h`
+                    : `${minutes} min`;
+                }
+              }
+
+              if (state === 'delayedstart') return 'Geplant';
+              if (state === 'pause') return 'Pause';
+              if (state === 'run') return 'Läuft';
+              return 'Bereit';
+            ]]]
+          progress: |
+            [[[
+              const state = states['sensor.geschirrspuler_betriebszustand']?.state ?? 'unknown';
+              const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+              const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+              let progress = Number(states['sensor.geschirrspuler_programm_fortschritt']?.state);
+
+              if (!Number.isFinite(progress)) progress = 0;
+              if (state === 'finished') progress = 100;
+              progress = Math.max(0, Math.min(100, progress));
+
+              let color = '#2F80ED';
+              if (!connected || state === 'inactive' || power === 'off') color = '#7A828D';
+              else if (state === 'error') color = '#D64545';
+              else if (state === 'pause' || state === 'delayedstart' || state === 'actionrequired') color = '#E6A700';
+              else if (state === 'finished') color = '#2E9B61';
+
+              return `
+                <div style="width:100%;height:8px;background:#203046;border-radius:99px;overflow:hidden">
+                  <div style="width:${progress}%;height:100%;background:${color};border-radius:99px;transition:width .4s ease"></div>
+                </div>
+              `;
+            ]]]
+          meta: |
+            [[[
+              const state = states['sensor.geschirrspuler_betriebszustand']?.state ?? 'unknown';
+              const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+              const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+              const door = states['sensor.geschirrspuler_tur']?.state;
+              const light = states['binary_sensor.geschirrspuler_innenbeleuchtung_aktiv']?.state === 'on';
+              const progress = Number(states['sensor.geschirrspuler_programm_fortschritt']?.state);
+              const endState = states['sensor.geschirrspuler_programm_endzeit']?.state;
+
+              if (!connected || state === 'unknown' || state === 'unavailable') return 'Keine Verbindung';
+              if (state === 'error') return 'Geschirrspüler prüfen';
+              if (state === 'inactive' || power === 'off') return 'Geschirrspüler ausgeschaltet';
+              if (state === 'finished') return door === 'open'
+                ? 'Tür offen · Geschirr entnehmen'
+                : 'Programm beendet · Geschirr entnehmen';
+              if (state === 'actionrequired') return 'Bedienung erforderlich';
+              if (state === 'aborting') return 'Programm wird beendet';
+              if (state === 'pause') return 'Programm pausiert';
+
+              const parts = [];
+              if (Number.isFinite(progress) && progress >= 0) parts.push(`Fortschritt ${Math.round(progress)} %`);
+
+              if (endState && !['unknown', 'unavailable', 'none'].includes(endState)) {
+                const end = new Date(endState);
+                if (!Number.isNaN(end.getTime())) {
+                  parts.push(`Fertig um ${end.toLocaleTimeString('de-DE', {hour:'2-digit', minute:'2-digit'})}`);
+                }
+              }
+
+              if (state === 'delayedstart') parts.push('Startzeit geplant');
+              if (state === 'run' && parts.length === 0) parts.push('Programm läuft');
+              if (door === 'open') parts.push('Tür offen');
+              else if (door === 'locked') parts.push('Tür verriegelt');
+
+              if (states['switch.geschirrspuler_vario_speed']?.state === 'on') parts.push('Vario-Speed+');
+              if (states['switch.geschirrspuler_intensivzone']?.state === 'on') parts.push('Intensivzone');
+              if (states['switch.geschirrspuler_hygiene']?.state === 'on') parts.push('Hygiene+');
+              if (states['switch.geschirrspuler_brillanz_trocknung']?.state === 'on') parts.push('Brillanz-Trocknung');
+              if (light) parts.push('Licht an');
+
+              return parts.length ? parts.join(' · ') : 'Geschirrspüler bereit';
+            ]]]
+        styles:
+          custom_fields:
+            device_icon:
+              - justify-self: center
+              - align-self: center
+              - width: 72px
+              - height: 86px
+              - display: flex
+              - align-items: center
+              - justify-content: center
+            status:
+              - color: |
+                  [[[
+                    const state = states['sensor.geschirrspuler_betriebszustand']?.state;
+                    const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+                    const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+                    if (!connected || state === 'inactive' || power === 'off') return '#7A828D';
+                    if (state === 'error') return '#D64545';
+                    if (state === 'finished') return '#2E9B61';
+                    if (state === 'pause' || state === 'delayedstart' || state === 'actionrequired') return '#E6A700';
+                    return '#2F80ED';
+                  ]]]
+              - background: |
+                  [[[
+                    const state = states['sensor.geschirrspuler_betriebszustand']?.state;
+                    const connected = states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+                    const power = states['switch.kuche_geschirrspuler_einschalter']?.state;
+                    if (!connected || state === 'inactive' || power === 'off') return 'rgba(122,130,141,.10)';
+                    if (state === 'error') return 'rgba(214,69,69,.10)';
+                    if (state === 'finished') return 'rgba(46,155,97,.10)';
+                    if (state === 'pause' || state === 'delayedstart' || state === 'actionrequired') return 'rgba(230,167,0,.12)';
+                    return 'rgba(47,128,237,.10)';
+                  ]]]
+              - font-size: 16px
+              - font-weight: "700"
+              - padding: 6px 12px
+              - border-radius: 10px
+              - white-space: nowrap
+            program:
+              - justify-self: start
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+            value:
+              - justify-self: center
+              - align-self: center
+              - color: "#1F2329"
+              - font-size: 34px
+              - font-weight: "800"
+              - line-height: "1"
+              - white-space: nowrap
+            progress:
+              - width: 100%
+              - align-self: center
+              - margin-top: 0px
+            meta:
+              - justify-self: start
+              - align-self: center
+              - width: 100%
+              - color: "#3F4650"
+              - font-size: 13px
+              - font-weight: "600"
+              - line-height: "1.25"
+              - padding-top: 3px
+              - white-space: nowrap
+              - overflow: hidden
+              - text-overflow: ellipsis
+          card:
+            - height: 190px
+            - min-width: "0"
+            - overflow: hidden
+            - padding-bottom: 10px
+            - animation: |
+                [[[
+                  const state =
+                    states['sensor.geschirrspuler_betriebszustand']?.state;
+
+                  const connected =
+                    states['binary_sensor.geschirrspuler_konnektivitat']?.state === 'on';
+
+                  return connected && state === 'run'
+                    ? 'dishwasher-soft-pulse 3s ease-in-out infinite'
+                    : 'none';
+                ]]]
+          grid:
+            - grid-template-areas: |
+                "n n status"
+                "program program program"
+                "device_icon value value"
+                "progress progress progress"
+                "meta meta meta"
+            - grid-template-columns: 72px 1fr auto
+            - grid-template-rows: 34px 22px 1fr 9px 25px
+            - column-gap: 10px
+            - row-gap: 5px
+      ############################################################
+      # MODULE 04 – KAMERA (aus V6.0.0 Alpha, Position und Größe)
+      ############################################################
+      - type: custom:layout-card
+        layout_type: custom:grid-layout
+        view_layout:
+          grid-area: side
+          style:
+            min-width: "0"
+            max-width: 100%
+            min-height: "0"
+            max-height: 100%
+            height: 100%
+            overflow: hidden
+        layout:
+          grid-template-columns: minmax(0, 1fr)
+          grid-template-rows: minmax(0, 2fr) minmax(0, 1fr)
+          grid-gap: 6px
+          grid-template-areas: |-
+            "camera"
+            "."
+        cards:
+          - type: picture-elements
+            # K10-SUCHE: CAMERA-OFFSET x=0 y=0 w=0 h=0
+            view_layout:
+              grid-area: camera
+            camera_image: camera.g6_turret_high_resolution_channel
+            camera_view: live
+            elements:
+              - type: custom:button-card
+                entity: device_tracker.g6_turret
+                triggers_update:
+                  - input_select.k10_language
+                name: |
+                  [[[
+                    const greek = states["input_select.k10_language"]?.state === "el-GR";
+                    if (entity?.state === "home") {
+                      return greek ? "● ΚΗΠΟΥ LIVE" : "● GARTEN LIVE";
+                    }
+                    return greek ? "◆ ΚΗΠΟΣ ΕΚΤΟΣ ΣΥΝΔΕΣΗΣ" : "◆ GARTEN OFFLINE";
+                  ]]]
+                show_icon: false
+                show_state: false
+                styles:
+                  card:
+                    - background: rgba(4,10,18,.80)
+                    - border-radius: 999px
+                    - padding: 5px 10px
+                    - border: none
+                  name:
+                    - color: white
+                    - font-size: 13px
+                    - font-weight: 800
+                style:
+                  right: 10px
+                  top: 10px
+                  left: auto
+                  transform: none
+              - type: custom:button-card
+                entity: input_select.k10_language
+                triggers_update:
+                  - input_select.k10_language
+                  - binary_sensor.g6_turret_bewegung
+                  - binary_sensor.g6_turret_person_erkannt
+                  - binary_sensor.g6_turret_tier_erkannt
+                update_timer: 2s
+                name: |
+                  [[[
+                    const greek = states["input_select.k10_language"]?.state === "el-GR";
+                    const person = states["binary_sensor.g6_turret_person_erkannt"];
+                    const tier = states["binary_sensor.g6_turret_tier_erkannt"];
+                    const bewegung = states["binary_sensor.g6_turret_bewegung"];
+
+                    if (person?.state === "on") return greek ? "👤 ΑΤΟΜΟ" : "👤 PERSON";
+                    if (tier?.state === "on") return greek ? "🐾 ΖΩΟ" : "🐾 TIER";
+                    if (bewegung?.state === "on") return greek ? "🚶 ΚΙΝΗΣΗ" : "🚶 BEWEGUNG";
+
+                    const candidates = [];
+                    const add = (deLabel, elLabel, icon, value) => {
+                      const time = value ? new Date(value).getTime() : NaN;
+                      if (Number.isFinite(time)) {
+                        candidates.push({ label: greek ? elLabel : deLabel, icon, time });
+                      }
+                    };
+
+                    add("PERSON", "ΑΤΟΜΟ", "👤", person?.last_changed);
+                    add("TIER", "ΖΩΟ", "🐾", tier?.last_changed);
+                    add("BEWEGUNG", "ΚΙΝΗΣΗ", "🚶", bewegung?.last_changed);
+
+                    const quiet = greek ? "● ΗΡΕΜΙΑ" : "● RUHIG";
+                    if (!candidates.length) return quiet;
+                    candidates.sort((a, b) => b.time - a.time);
+                    const latest = candidates[0];
+                    const totalMinutes = Math.max(0, Math.floor((Date.now() - latest.time) / 60000));
+
+                    if (totalMinutes >= 1440) return quiet;
+
+                    let relative;
+                    if (totalMinutes < 1) {
+                      relative = greek ? "μόλις τώρα" : "gerade eben";
+                    } else if (totalMinutes < 60) {
+                      relative = greek
+                        ? (totalMinutes === 1 ? "πριν από 1 λεπτό" : `πριν από ${totalMinutes} λεπτά`)
+                        : (totalMinutes === 1 ? "vor 1 min" : `vor ${totalMinutes} min`);
+                    } else {
+                      const hours = Math.floor(totalMinutes / 60);
+                      const minutes = totalMinutes % 60;
+
+                      if (greek) {
+                        const hourText = hours === 1 ? "1 ώρα" : `${hours} ώρες`;
+                        const minuteText = minutes === 1 ? "1 λεπτό" : `${minutes} λεπτά`;
+                        relative = minutes > 0
+                          ? `πριν από ${hourText} ${minuteText}`
+                          : `πριν από ${hourText}`;
+                      } else {
+                        const hourText = hours === 1 ? "1 Stunde" : `${hours} Stunden`;
+                        const minuteText = minutes === 1 ? "1 Minute" : `${minutes} Minuten`;
+                        relative = minutes > 0
+                          ? `vor ${hourText} ${minuteText}`
+                          : `vor ${hourText}`;
+                      }
+                    }
+
+                    return `${latest.icon} ${latest.label}<br><span style="font-size:11px;font-weight:600;opacity:.85">${relative}</span>`;
+                  ]]]
+                show_icon: false
+                show_state: false
+                styles:
+                  card:
+                    - background: rgba(4,10,18,.80)
+                    - border-radius: 999px
+                    - padding: 5px 10px
+                    - border: none
+                  name:
+                    - color: white
+                    - font-size: 13px
+                    - font-weight: 800
+                style:
+                  left: 10px
+                  bottom: 10px
+                  top: auto
+                  transform: none
+            card_mod:
+              style: |-
+                ha-card {
+                  position: relative !important;
+                  left: 0px !important;
+                  top: 0px !important;
+                  width: calc(100% - 0px) !important;
+                  max-width: 100% !important;
+                  height: calc(100% - 0px) !important;
+                  min-width: 0 !important;
+                  min-height: 0 !important;
+                  overflow: hidden !important;
+                  border-radius: 18px !important;
+                  background: #E9E7E2 !important;
+                  border: 1px solid rgba(80,85,95,.10) !important;
+                  box-shadow: 0 4px 14px rgba(40,42,48,.07) !important;
+                  box-sizing: border-box !important;
+                }
+                hui-image, img {
+                  width: 100% !important;
+                  height: 100% !important;
+                  object-fit: cover !important;
+                }
+        card_mod:
+          style: |-
+            :host, #root {
+              width: 100% !important;
+              max-width: 100% !important;
+              height: 100% !important;
+              min-width: 0 !important;
+              min-height: 0 !important;
+              overflow: hidden !important;
+              box-sizing: border-box !important;
+            }

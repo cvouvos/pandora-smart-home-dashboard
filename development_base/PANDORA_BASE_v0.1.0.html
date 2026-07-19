@@ -1,0 +1,943 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PANDORA Smart Home Dashboard v0.1.0 – BASE</title>
+<style>
+:root{--panel:#fff;--text:#20242a;--muted:#6d7580;--line:rgba(55,62,72,.14);--ok:#237443;--accent:#2f80ed;--soft:#eef5ff}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;padding:8px;font-family:Arial,sans-serif;background:#efeee9;color:var(--text);font-size:12px;overflow:hidden}
+main{max-width:1800px;height:100%;margin:auto;display:grid;grid-template-rows:auto minmax(300px,1fr) 190px;gap:7px;min-height:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:9px;box-shadow:0 3px 11px rgba(30,35,42,.07)}
+h1{font-size:19px;margin:0 0 2px}h2{font-size:13px;margin:0 0 6px}.sub{font-size:11px;color:var(--muted);line-height:1.25}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:7px}
+button,.file{border:0;border-radius:7px;padding:7px 10px;font-size:11px;font-weight:800;cursor:pointer;background:#25282d;color:#fff}.export{background:var(--ok)}button:disabled{opacity:.4;cursor:not-allowed}input[type=file]{position:absolute;left:-9999px}
+.status{padding:6px;border-radius:7px;background:#fff5df;color:#8a5a00;font-size:10px;font-weight:800}.status.ok{background:#edf8ef;color:#176b37}.status.err{background:#fff0f0;color:#a12626}
+.preview-panel{min-height:0;display:flex;flex-direction:column}.preview-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}.preview-note{font-size:10px;color:var(--muted)}
+.preview-shell{position:relative;flex:1;min-height:0;overflow:hidden;background:#f3f2ee;border-radius:9px;border:1px solid var(--line)}.preview-holder{position:absolute;inset:0;overflow:hidden}.preview-stage{position:absolute;left:10px;top:50%;width:max-content;transform-origin:left center;transition:transform .12s ease}
+.inspector{display:grid;grid-template-columns:260px minmax(0,1fr);gap:8px;min-height:0;padding:8px}.selector-column{display:grid;grid-template-rows:auto 1fr;gap:6px;min-height:0}.selector-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.selector-tabs button{padding:6px 5px;background:#59616b}.selector-tabs button.active{background:var(--accent)}
+.selector-lists{display:grid;grid-template-columns:1fr 1fr;gap:6px;min-height:0}.mini-panel{border:1px solid var(--line);border-radius:8px;padding:6px;min-height:0;overflow:hidden}.mini-panel h2{font-size:11px}.list{display:grid;gap:3px;max-height:90px;overflow:auto}.row{display:grid;grid-template-columns:18px 1fr 20px;gap:4px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:4px 6px;background:#fafafa;cursor:pointer;font-size:10px}.row.sel{outline:2px solid var(--accent);background:var(--soft)}.row small{color:var(--muted);font-size:8px}
+.properties{position:relative;border:1px solid var(--line);border-radius:9px;padding:8px;min-width:0;overflow:hidden}.properties-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:5px;margin-bottom:7px}.properties-head strong{font-size:13px}.tool-panel{display:none;border:0;box-shadow:none;padding:0}.tool-panel.active{display:flex;align-items:center;gap:14px;min-height:54px;flex-wrap:wrap}.tool-panel h2{margin:0}.tool-hint{font-size:9px;color:var(--muted);line-height:1.25}.controls{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0}.controls button{font-size:12px;min-width:38px;padding:6px 8px}.value{font-size:11px;font-weight:900;min-width:78px;text-align:center}.move-pad{display:none}.property-summary{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.metric{background:#f5f7f9;border:1px solid var(--line);border-radius:7px;padding:7px 10px;font-size:11px;font-weight:900;min-width:78px;text-align:center}.size-inline{display:flex;align-items:center;gap:5px}.size-inline button{min-width:34px;padding:6px 8px}.price-box{display:flex;align-items:center;gap:7px;margin-left:auto;padding-left:12px;border-left:1px solid var(--line)}.price-box label{font-size:10px;font-weight:900;white-space:nowrap}.price-box input{width:88px;border:1px solid var(--line);border-radius:7px;padding:7px 8px;font-size:12px;font-weight:800;text-align:right;background:#fff}.price-box span{font-size:10px;color:var(--muted);font-weight:800}
+.direct-pad{position:absolute;z-index:30;display:none;grid-template-columns:28px 28px 28px;grid-template-rows:24px 24px 24px;gap:3px;padding:5px;border-radius:9px;background:rgba(25,29,34,.88);box-shadow:0 5px 14px rgba(0,0,0,.25);transform:translate(-50%,-50%)}.direct-pad.show{display:grid}.direct-pad button{min-width:28px;width:28px;height:24px;padding:0;border-radius:5px;font-size:10px;background:#fff;color:#1d2329}.direct-pad .up{grid-column:2}.direct-pad .left{grid-column:1;grid-row:2}.direct-pad .center{grid-column:2;grid-row:2;color:#fff;display:grid;place-items:center;font-size:8px}.direct-pad .right{grid-column:3;grid-row:2}.direct-pad .down{grid-column:2;grid-row:3}
+.scale-pad{position:absolute;z-index:31;display:none;grid-template-columns:28px 42px 28px;grid-template-rows:24px 24px 24px;gap:3px;padding:5px;border-radius:9px;background:rgba(25,29,34,.88);box-shadow:0 5px 14px rgba(0,0,0,.25);transform:translate(-50%,-50%)}.scale-pad.show{display:grid}.scale-pad button{min-width:28px;width:28px;height:24px;padding:0;border-radius:5px;font-size:10px;background:#fff;color:#1d2329}.scale-pad .up{grid-column:2}.scale-pad .left{grid-column:1;grid-row:2}.scale-pad .center{grid-column:2;grid-row:2;width:42px;color:#fff;display:grid;place-items:center;font-size:8px;background:transparent;cursor:pointer}.scale-pad .right{grid-column:3;grid-row:2}.scale-pad .down{grid-column:2;grid-row:3}
+.camera-preview img.camera-live-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;display:none}.camera-preview.live-ok:before{display:none}.camera-preview.live-ok img.camera-live-image{display:block}
+.dashboard{width:1180px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,2fr) minmax(0,3fr);grid-template-rows:58px 5px 150px 5px 184px 5px 110px;grid-template-areas:"header header header header" ". . . ." "weather weather weather weather" ". . . ." "devices devices devices side" ". . . side" ". . . side";min-height:517px;gap:0 6px}
+.header{grid-area:header;display:grid;grid-template-columns:1.05fr 1fr 1fr 1fr .75fr;gap:6px;transition:.15s}.tile,.box{background:rgba(255,255,255,.96);border:1px solid rgba(90,95,105,.10);border-radius:10px;box-shadow:0 2px 8px rgba(40,42,48,.06)}.tile{display:grid;grid-template-columns:34px 1fr;grid-template-areas:"i n" "i l";align-items:center;padding:6px 8px;cursor:pointer}.tile.sel{outline:2px solid var(--accent);background:var(--soft)}.i{grid-area:i;font-size:20px;text-align:center}.n{grid-area:n;font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden}.l{grid-area:l;font-size:9px;color:#737a84;white-space:nowrap;overflow:hidden}
+.weather{grid-area:weather;display:grid;grid-template-columns:2.25fr 1fr 1fr 1fr;gap:6px;padding:8px 10px;transition:.15s}.weather-main,.forecast{background:#f8fafc;border-radius:8px;display:grid;place-items:center;text-align:center;padding:7px}.weather-main{grid-template-columns:48px 1fr}.weather-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin-top:7px;padding-top:7px;border-top:1px solid rgba(80,85,95,.10)}.weather-stat{min-width:0;text-align:center;border-left:1px solid rgba(80,85,95,.08)}.weather-stat:first-child{border-left:0}.weather-stat span{display:block;font-size:9px;color:#737A84;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.weather-stat strong{display:block;font-size:10px;color:#1F2329;white-space:nowrap}.weather-icon{font-size:32px}.weather-temp{font-size:22px;font-weight:900}.weather-condition,.weather-small{font-size:10px;color:#66707b}.weather-day{font-size:11px;font-weight:800}
+.devices{grid-area:devices;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;transition:.15s}.side{grid-area:side;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,2fr) minmax(0,1fr);gap:6px;grid-template-areas:"camera" ".";min-width:0;min-height:0}.camera-preview{grid-area:camera;position:relative;cursor:pointer;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#45515b,#1e292f 55%,#11191d);border:1px solid rgba(90,95,105,.10);box-shadow:0 2px 8px rgba(40,42,48,.06);justify-self:start;align-self:start}.camera-preview:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 62% 42%,rgba(160,190,160,.25),transparent 24%),linear-gradient(160deg,transparent 45%,rgba(42,78,53,.55) 46% 62%,transparent 63%)}.camera-preview.sel{outline:3px solid var(--accent);outline-offset:-3px}.weather.sel{outline:3px solid var(--accent)}.camera-badge{position:absolute;z-index:2;background:rgba(4,10,18,.80);color:#fff;border-radius:999px;padding:5px 9px;font-size:10px;font-weight:800}.camera-live{right:8px;top:8px}.camera-motion{left:8px;bottom:8px}
+.device-card.sel{outline:2px solid var(--accent);background:var(--soft)}.device-card{cursor:pointer;background:rgba(255,255,255,.96);border:1px solid rgba(90,95,105,.10);border-radius:10px;box-shadow:0 2px 8px rgba(40,42,48,.06);padding:11px;display:grid;grid-template-columns:58px 1fr auto;grid-template-rows:auto auto 1fr auto;grid-template-areas:"di dn ds" "di dp dp" "di dv dv" "dm dm dm";column-gap:10px;align-items:center;min-width:0}.device-icon{grid-area:di;font-size:42px;text-align:center}.device-name{grid-area:dn;font-size:13px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.device-status{grid-area:ds;font-size:10px;font-weight:900;border-radius:8px;padding:4px 7px;background:#edf8ef;color:#176b37;white-space:nowrap}.device-program{grid-area:dp;font-size:10px;color:#66707b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.device-value{grid-area:dv;font-size:27px;font-weight:900}.device-meta{grid-area:dm;border-top:1px solid rgba(80,85,95,.10);padding-top:8px;font-size:10px;color:#66707b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#change-panel{display:none}
+@media(max-width:1100px){body{overflow:auto}main{height:auto;display:block}.preview-panel{height:55vh;min-height:380px;margin-bottom:7px}.inspector{grid-template-columns:1fr}.tool-panel.active{grid-template-columns:1fr}.selector-lists{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<section class="panel">
+<h1>PANDORA Smart Home Dashboard v0.1.0 – BASE</h1>
+<div class="sub">Stabile Studio-Ansicht: Unveränderter Import wird beim Export exakt unverändert ausgegeben. Nur tatsächlich geänderte Bereiche werden bearbeitet.</div>
+<div class="toolbar">
+<label class="file" for="file">YAML öffnen</label><input id="file" type="file" accept=".yaml,.yml,.txt">
+<button id="export" class="export" disabled>Geänderte YAML erzeugen</button>
+<button id="reset" disabled>Zurücksetzen</button><span id="filename">Noch keine Datei geladen</span>
+
+</div>
+</section>
+
+<section class="panel preview-panel">
+<div class="preview-title"><h2>Vorschau</h2><div class="preview-note">Automatische Anpassung an den verfügbaren Platz</div></div>
+<div class="preview-shell"><div id="directPad" class="direct-pad"><button class="up" data-direct="up">U</button><button class="left" data-direct="left">L</button><div class="center">MOVE</div><button class="right" data-direct="right">R</button><button class="down" data-direct="down">D</button></div><div id="scalePad" class="scale-pad"><button class="up" data-scale="plus1">+</button><button class="left" data-scale="minus5">−5</button><button class="center" data-scale="reset">100%</button><button class="right" data-scale="plus5">+5</button><button class="down" data-scale="minus1">−</button></div><div class="preview-holder"><div id="previewStage" class="preview-stage"><div class="dashboard">
+<div id="header" class="header"></div>
+<div id="weather" class="box weather"></div>
+<div id="devices" class="devices"></div><div class="side"><div id="camera" class="camera-preview" title="Kamera auswählen"><img id="cameraLiveImage" class="camera-live-image" alt=""><div class="camera-badge camera-live">● GARTEN LIVE</div><div class="camera-badge camera-motion">● RUHIG</div></div></div></div></div></div></div>
+</section>
+
+<section class="panel inspector">
+<div class="selector-column">
+  <div class="selector-tabs">
+    <button type="button" data-tool-tab="header-row">Header</button>
+    <button type="button" data-tool-tab="weather">Wetter</button>
+    <button type="button" data-tool-tab="device-row">Geräte</button>
+    <button type="button" data-tool-tab="camera">Kamera</button>
+    <button type="button" data-tool-tab="header-card">Header-Karte</button>
+    <button type="button" data-tool-tab="device-card">Geräte-Karte</button>
+  </div>
+  <div class="selector-lists">
+    <div class="mini-panel"><h2>Header-Karten</h2><div class="controls"><button id="left" disabled>L</button><div id="selected" class="value">—</div><button id="right" disabled>R</button></div><div id="list" class="list"></div></div>
+    <div class="mini-panel"><h2>Geräte-Karten</h2><div class="controls"><button id="dleft" disabled>L</button><div id="dselected" class="value">—</div><button id="dright" disabled>R</button></div><div id="dlist" class="list"></div></div>
+  </div>
+</div>
+  <div class="properties">
+  <div class="properties-head"><strong id="inspectorTitle">Eigenschaften</strong><div id="status" class="status">Bitte zuerst YAML öffnen.</div></div>
+  <section id="panel-header-card" class="tool-panel active"><div><h2>Ausgewählte Header-Karte</h2><div class="tool-hint">Bewegen über die schwebende Steuerung direkt an der Karte.</div></div><div class="property-summary"><div id="cxv" class="metric">X 0 px</div><div id="cyv" class="metric">Y 0 px</div></div><div class="move-pad" aria-hidden="true"><button id="cym" class="up" disabled>U</button><button id="cxm" class="left" disabled>L</button><button id="cxp" class="right" disabled>R</button><button id="cyp" class="down" disabled>D</button></div></section>
+  <section id="panel-header-row" class="tool-panel"><div><h2>Komplette Header-Zeile</h2><div class="tool-hint">Bewegen über die schwebende Steuerung.</div></div><div class="property-summary"><div id="xv" class="metric">X 0 px</div><div id="yv" class="metric">Y 0 px</div></div><div class="move-pad" aria-hidden="true"><button id="ym" disabled>U</button><button id="xm" disabled>L</button><button id="xp" disabled>R</button><button id="yp" disabled>D</button></div></section>
+  <section id="panel-weather" class="tool-panel"><div><h2>Komplette Wetterzeile</h2><div class="tool-hint">Bewegen über die schwebende Steuerung.</div></div><div class="property-summary"><div id="wxv" class="metric">X 0 px</div><div id="wyv" class="metric">Y 0 px</div></div><div class="move-pad" aria-hidden="true"><button id="wym" disabled>U</button><button id="wxm" disabled>L</button><button id="wxp" disabled>R</button><button id="wyp" disabled>D</button></div></section>
+  <section id="panel-device-card" class="tool-panel"><div><h2>Ausgewählte Geräte-Karte</h2><div class="tool-hint">Bewegen über die schwebende Steuerung direkt an der Karte.</div></div><div class="property-summary"><div id="dcxv" class="metric">X 0 px</div><div id="dcyv" class="metric">Y 0 px</div></div><div class="move-pad" aria-hidden="true"><button id="dcym" disabled>U</button><button id="dcxm" disabled>L</button><button id="dcxp" disabled>R</button><button id="dcyp" disabled>D</button></div></section>
+  <section id="panel-device-row" class="tool-panel"><div><h2>Komplette Geräteleiste</h2><div class="tool-hint">Bewegen über die schwebende Steuerung.</div></div><div class="property-summary"><div id="dxv" class="metric">X 0 px</div><div id="dyv" class="metric">Y 0 px</div></div><div class="move-pad" aria-hidden="true"><button id="dym" disabled>U</button><button id="dxm" disabled>L</button><button id="dxp" disabled>R</button><button id="dyp" disabled>D</button></div></section>
+  <section id="panel-camera" class="tool-panel"><div><h2>Kamera rechts</h2><div class="tool-hint">Position direkt an der Kamera; Größe hier waagerecht einstellen.</div></div><div class="property-summary"><div id="kxv" class="metric">X 0 px</div><div id="kyv" class="metric">Y 0 px</div><div id="ksv" class="metric">Skalierung 100%</div><div class="size-inline"><span id="kwv" class="metric">Breite 0 px</span><button id="kwm" disabled>−</button><button id="kwp" disabled>+</button></div><div class="size-inline"><span id="khv" class="metric">Höhe 0 px</span><button id="khm" disabled>−</button><button id="khp" disabled>+</button></div></div><div class="move-pad" aria-hidden="true"><button id="kym" disabled>U</button><button id="kxm" disabled>L</button><button id="kxp" disabled>R</button><button id="kyp" disabled>D</button></div></section>
+  <div class="price-box"><label for="priceInput">Strompreis</label><input id="priceInput" type="number" min="0" step="0.001" inputmode="decimal" disabled><span>€/kWh</span></div>
+</div>
+</section>
+
+<section id="change-panel" class="panel"><h2>Geplante Änderung</h2><pre id="code">Noch keine YAML geladen.</pre></section>
+</main>
+
+<script>
+(()=>{
+"use strict";
+
+const S={
+  text:"",name:"",cards:[],original:[],sel:0,
+  devices:[],originalDevices:[],dsel:0,
+  x:0,y:0,ox:0,oy:0,
+  wx:0,wy:0,owx:0,owy:0,
+  dx:0,dy:0,odx:0,ody:0,
+  kx:0,ky:0,kw:0,kh:0,ks:100,okx:0,oky:0,okw:0,okh:0,oks:100,
+  cameraStart:0,cameraEnd:0,cameraPresent:false,
+  start:0,end:0,lang:"de",activeTool:"header-card",zoom:1,price:0,oprice:0
+};
+
+const E=id=>document.getElementById(id);
+const el={
+  file:E("file"),exp:E("export"),reset:E("reset"),
+  left:E("left"),right:E("right"),dleft:E("dleft"),dright:E("dright"),
+  cxm:E("cxm"),cxp:E("cxp"),cym:E("cym"),cyp:E("cyp"),
+  xm:E("xm"),xp:E("xp"),ym:E("ym"),yp:E("yp"),
+  wxm:E("wxm"),wxp:E("wxp"),wym:E("wym"),wyp:E("wyp"),
+  dxm:E("dxm"),dxp:E("dxp"),dym:E("dym"),dyp:E("dyp"),
+  dcxm:E("dcxm"),dcxp:E("dcxp"),dcym:E("dcym"),dcyp:E("dcyp"),
+  kxm:E("kxm"),kxp:E("kxp"),kym:E("kym"),kyp:E("kyp"),kwm:E("kwm"),kwp:E("kwp"),khm:E("khm"),khp:E("khp"),
+  cxv:E("cxv"),cyv:E("cyv"),dcxv:E("dcxv"),dcyv:E("dcyv"),
+  kxv:E("kxv"),kyv:E("kyv"),ksv:E("ksv"),kwv:E("kwv"),khv:E("khv"),
+  xv:E("xv"),yv:E("yv"),wxv:E("wxv"),wyv:E("wyv"),dxv:E("dxv"),dyv:E("dyv"),
+  selected:E("selected"),list:E("list"),dselected:E("dselected"),dlist:E("dlist"),header:E("header"),weather:E("weather"),devices:E("devices"),camera:E("camera"),
+  status:E("status"),code:E("code"),filename:E("filename"),previewStage:E("previewStage"),directPad:E("directPad"),scalePad:E("scalePad"),cameraLiveImage:E("cameraLiveImage"),inspectorTitle:E("inspectorTitle"),priceInput:E("priceInput")
+};
+
+function enable(v){
+  [el.exp,el.reset,el.left,el.right,el.dleft,el.dright,el.cxm,el.cxp,el.cym,el.cyp,
+   el.xm,el.xp,el.ym,el.yp,el.wxm,el.wxp,el.wym,el.wyp,el.dxm,el.dxp,el.dym,el.dyp,el.dcxm,el.dcxp,el.dcym,el.dcyp,el.kxm,el.kxp,el.kym,el.kyp,el.kwm,el.kwp,el.khm,el.khp]
+   .forEach(b=>b.disabled=!v);
+  if(el.priceInput)el.priceInput.disabled=!v;
+}
+function stat(t,c=""){el.status.className="status "+c;el.status.textContent=t}
+function esc(s){return s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")}
+function lend(t,i){let p=t.indexOf("\n",i);return p<0?t.length:p+1}
+
+function moduleRange(t,n){
+  const titleRx=new RegExp(
+    "(^|\\n)([ \\t]*)#[ \\t]*MODULE[ \\t]+0?"+n+"\\b[^\\n]*(?:\\n|$)",
+    "i"
+  );
+  const m=titleRx.exec(t);
+
+  if(m){
+    const titleStart=m.index+(m[1]?1:0);
+    const afterTitle=titleStart+m[0].slice(m[1]?1:0).length;
+    const nextRx=/(^|\n)[ \t]*#[ \t]*MODULE[ \t]+0?\d+\b[^\n]*(?:\n|$)/i;
+    const next=nextRx.exec(t.slice(afterTitle));
+
+    return {
+      s: titleStart,
+      end: next ? afterTitle+next.index+(next[1]?1:0) : t.length
+    };
+  }
+
+  // Fallback für exportierte YAML-Dateien ohne MODULE-Kommentare.
+  const area=n===1?"header":n===2?"weather":"washer";
+  const areaRx=new RegExp("^[ \\t]*grid-area:[ \\t]*"+area+"[ \\t]*$","mi");
+  const areaMatch=areaRx.exec(t);
+  if(!areaMatch)throw Error("Bereich "+area+" nicht gefunden.");
+
+  const before=t.slice(0,areaMatch.index);
+  const cardRx=/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/gm;
+  let cardMatch,last=null;
+  while((cardMatch=cardRx.exec(before)))last=cardMatch;
+  if(!last)throw Error("Kartenanfang für "+area+" nicht gefunden.");
+
+  const start=last.index;
+  const indent=last[1];
+  const siblingRx=new RegExp("^"+esc(indent)+"-[ \\t]*type:[^\\n]*(?:\\n|$)","gm");
+  siblingRx.lastIndex=start+last[0].length;
+
+  if(n!==3){
+    const next=siblingRx.exec(t);
+    return {s:start,end:next?next.index:t.length};
+  }
+
+  // MODULE 03 umfasst Waschmaschine, Backofen und Geschirrspüler.
+  let end=t.length;
+  let count=1,next;
+  while((next=siblingRx.exec(t))){
+    count++;
+    if(count===4){
+      end=next.index;
+      break;
+    }
+  }
+  if(count<3)throw Error("Die drei Gerätekarten wurden nicht vollständig erkannt.");
+  return {s:start,end};
+}
+
+function cardsRegion(t,ms,me){
+  let b=t.slice(ms,me),m=/(^|\n)([ \t]*)cards:[ \t]*\n/.exec(b);
+  if(!m)throw Error("cards: im Header nicht gefunden.");
+  let line=ms+m.index+(m[1]?1:0),base=m[2],cs=lend(t,line),child=base+"  ",p=cs;
+  while(p<me){
+    let e=lend(t,p),ln=t.slice(p,e).replace(/\r?\n$/,"");
+    if(ln.trim()&&ln.match(/^[ \t]*/)[0].length<=base.length)break;
+    p=e;
+  }
+  let ce=p,reg=t.slice(cs,ce),starts=[];
+  let re=new RegExp("(^|\\n)"+esc(child)+"- type:[^\\n]*(?:\\n|$)","g"),x;
+  while((x=re.exec(reg)))starts.push(x.index+(x[1]?1:0));
+  if(starts.length<2)throw Error("Header-Karten nicht erkannt.");
+  let arr=[];
+  for(let i=0;i<starts.length;i++){
+    let a=starts[i],z=i+1<starts.length?starts[i+1]:reg.length,raw=reg.slice(a,z);
+    const pos=cardOffset(raw);
+    arr.push({raw,...desc(raw,i),x:pos.x,y:pos.y,ox:pos.x,oy:pos.y});
+  }
+  return{cs,ce,arr};
+}
+
+function cardOffset(r){
+  const marked=/# K10-SUCHE: HEADER-CARD-OFFSET[\s\S]*?ha-card[ \t]*\{([\s\S]*?)\}/i.exec(r);
+  const scope=marked?marked[1]:"";
+  const lx=/left:[ \t]*(-?\d+)px/i.exec(scope);
+  const ty=/top:[ \t]*(-?\d+)px/i.exec(scope);
+  return{x:lx?+lx[1]:0,y:ty?+ty[1]:0};
+}
+
+function setCardOffset(r,x,y){
+  const lines=r.match(/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/);
+  if(!lines)throw Error("Kartentyp für Einzelposition nicht gefunden.");
+  const itemIndent=lines[1],prop=itemIndent+"  ";
+
+  const blockRx=new RegExp(
+    "^"+esc(prop)+"# K10-SUCHE: HEADER-CARD-OFFSET\\n"+
+    esc(prop)+"card_mod:\\n"+
+    esc(prop)+"  style:[ \\t]*\\|[-+]?\\n"+
+    esc(prop)+"    ha-card[ \\t]*\\{\\n"+
+    esc(prop)+"      position:[^\\n]*\\n"+
+    esc(prop)+"      left:[^\\n]*\\n"+
+    esc(prop)+"      top:[^\\n]*\\n"+
+    esc(prop)+"    \\}\\n",
+    "m"
+  );
+  r=r.replace(blockRx,"");
+
+  if(x===0&&y===0)return r;
+
+  const firstEnd=lines[0].length;
+  const block=
+    prop+"# K10-SUCHE: HEADER-CARD-OFFSET\n"+
+    prop+"card_mod:\n"+
+    prop+"  style: |\n"+
+    prop+"    ha-card {\n"+
+    prop+"      position: relative;\n"+
+    prop+`      left: ${x}px;\n`+
+    prop+`      top: ${y}px;\n`+
+    prop+"    }\n";
+  return r.slice(0,firstEnd)+block+r.slice(firstEnd);
+}
+
+function desc(r,i){
+  let q=r.toLowerCase(),ent=(r.match(/^\s*entity:\s*([^\n]+)/m)||[])[1]||"";
+  const role=(r.match(/^\s*k10_icon_role:\s*([^\n#]+)/m)||[])[1]?.trim().toLowerCase()||"";
+  if(role==="clock"||q.includes("clock-outline"))return{id:"clock",title:"Uhrzeit / Datum",icon:"🕘",label:"Zeit"};
+  if(role==="cost"||q.includes("currency-eur")||q.includes("kosten jetzt"))return{id:"cost",title:"Kosten jetzt",icon:"€",label:ent};
+  if(role==="power"||q.includes("lightning-bolt")||q.includes("aktuelle leistung"))return{id:"power",title:"Aktuelle Leistung",icon:"⚡",label:ent};
+  if(role==="energy"||q.includes("chart-line")||q.includes("energie heute"))return{id:"energy",title:"Energie heute",icon:"📈",label:"kWh"};
+  if(q.includes("input_select.k10_language")||q.includes("🇨🇭")||q.includes("🇬🇷"))
+    return{id:"language",title:"Sprache",icon:"🇬🇷",label:"Zu Griechisch wechseln"};
+  return{id:"card"+i,title:"Header-Karte "+(i+1),icon:"◆",label:ent};
+}
+
+function findOffset(t,n){
+  const M=moduleRange(t,n),b=t.slice(M.s,M.end);
+  const marker=n===1?"HEADER-OFFSET":n===2?"WETTER-OFFSET":"DEVICE-ROW-OFFSET";
+  const marked=new RegExp("# K10-SUCHE: "+marker+"[\\s\\S]*?ha-card[ \\t]*\\{([\\s\\S]*?)\\}","i").exec(b);
+  const scope=marked?marked[1]:b;
+  const lx=/left:[ \t]*(-?\d+)px/i.exec(scope);
+  const ty=/top:[ \t]*(-?\d+)px/i.exec(scope);
+  return{x:lx?+lx[1]:0,y:ty?+ty[1]:0};
+}
+
+function firstCard(t,M){
+  const b=t.slice(M.s,M.end);
+  const m=/^(?<indent>[ \t]*)-[ \t]*type:[ \t]*custom:[^\n]+$/m.exec(b);
+  if(!m)throw Error("Erste Karte im Modul nicht gefunden.");
+  return{start:M.s+m.index,indent:m.groups.indent,prop:m.groups.indent+"  "};
+}
+
+function setModuleOffset(t,n,x,y){
+  const M=moduleRange(t,n),C=firstCard(t,M);
+  const marker=n===1?"HEADER-OFFSET":"WETTER-OFFSET";
+  const moduleText=t.slice(C.start,M.end);
+
+  // Existing Studio block: replace only its coordinates.
+  const blockRx=new RegExp(
+    "(^"+esc(C.prop)+"# K10-SUCHE: "+marker+"\\n"+
+    esc(C.prop)+"card_mod:\\n"+
+    esc(C.prop)+"  style:[ \\t]*\\|[-+]?\\n"+
+    esc(C.prop)+"    ha-card[ \\t]*\\{\\n"+
+    esc(C.prop)+"      position:[^\\n]*\\n"+
+    esc(C.prop)+"      left:)[^\\n]*\\n"+
+    "("+esc(C.prop)+"      top:)[^\\n]*\\n",
+    "m"
+  );
+  if(blockRx.test(moduleText)){
+    const changed=moduleText.replace(blockRx,`$1 ${x}px;\n$2 ${y}px;\n`);
+    return t.slice(0,C.start)+changed+t.slice(M.end);
+  }
+
+  // Header oder Wetter hat bereits card_mod/ha-card.
+  // Den vorhandenen Block erweitern, statt einen zweiten card_mod-Schlüssel einzufügen.
+  if(n===1 || n===2){
+    const cm=/^([ \t]*)card_mod:[ \t]*\n\1  style:[ \t]*\|[-+]?[ \t]*\n\1    ha-card[ \t]*\{([\s\S]*?)^\1    \}/m.exec(moduleText);
+    if(cm){
+      let whole=cm[0];
+      let body=cm[2];
+      body=body.replace(/^[ \t]*position:[^\n]*\n/m,"")
+               .replace(/^[ \t]*left:[^\n]*\n/m,"")
+               .replace(/^[ \t]*top:[^\n]*\n/m,"");
+      const ind=cm[1];
+      const replacement=
+        ind+"# K10-SUCHE: "+marker+"\n"+
+        ind+"card_mod:\n"+
+        ind+"  style: |\n"+
+        ind+"    ha-card {\n"+
+        ind+"      position: relative;\n"+
+        ind+`      left: ${x}px;\n`+
+        ind+`      top: ${y}px;\n`+
+        body+
+        ind+"    }";
+      const changed=moduleText.slice(0,cm.index)+replacement+moduleText.slice(cm.index+whole.length);
+      return t.slice(0,C.start)+changed+t.slice(M.end);
+    }
+  }
+
+  // Weather/direct card: insert a dedicated card_mod block before view_layout.
+  const viewRx=new RegExp("^"+esc(C.prop)+"view_layout:[ \\t]*$","m");
+  const vm=viewRx.exec(moduleText);
+  if(!vm)throw Error("view_layout im Modul 0"+n+" nicht gefunden.");
+  const insertAt=vm.index;
+  const block=
+    C.prop+"# K10-SUCHE: "+marker+"\n"+
+    C.prop+"card_mod:\n"+
+    C.prop+"  style: |\n"+
+    C.prop+"    ha-card {\n"+
+    C.prop+"      position: relative;\n"+
+    C.prop+`      left: ${x}px;\n`+
+    C.prop+`      top: ${y}px;\n`+
+    C.prop+"    }\n";
+  const changed=moduleText.slice(0,insertAt)+block+moduleText.slice(insertAt);
+  return t.slice(0,C.start)+changed+t.slice(M.end);
+}
+
+
+function moduleTopCards(t,n){
+  const M=moduleRange(t,n),b=t.slice(M.s,M.end);
+  const first=/^([ \t]*)-[ \t]*type:[ \t]*custom:button-card[^\n]*(?:\n|$)/m.exec(b);
+  if(!first)throw Error("Gerätekarten in MODULE 03 nicht gefunden.");
+  const indent=first[1],starts=[],rx=new RegExp("(^|\\n)"+esc(indent)+"- type:[ \\t]*custom:button-card[^\\n]*(?:\\n|$)","g");
+  let m;
+  while((m=rx.exec(b)))starts.push(m.index+(m[1]?1:0));
+  if(starts.length<3)throw Error("Die drei Gerätekarten wurden nicht vollständig erkannt.");
+
+  let cardsEnd=b.length;
+  const tail=b.slice(starts[starts.length-1]);
+  const separatorRx=new RegExp("(^|\\n)([ \\t]{0,"+indent.length+"})#{20,}[ \\t]*(?:\\n|$)","g");
+  let sep;
+  while((sep=separatorRx.exec(tail))){
+    const candidate=starts[starts.length-1]+sep.index+(sep[1]?1:0);
+    if(candidate>starts[starts.length-1]){
+      cardsEnd=candidate;
+      break;
+    }
+  }
+  return {M,b,indent,starts,cardsEnd};
+}
+
+function deviceDescription(raw,i){
+  const name=(raw.match(/^\s*name:\s*([^\n#]+)/m)||[])[1]?.trim();
+  const entity=(raw.match(/^\s*entity:\s*([^\n#]+)/m)||[])[1]?.trim()||"";
+  const text=(name||entity||("Gerät "+(i+1))).toLowerCase();
+  if(text.includes("wasch"))return{id:"washer",title:name||"Waschmaschine",icon:"🧺",entity};
+  if(text.includes("backofen")||text.includes("oven"))return{id:"oven",title:name||"Backofen",icon:"♨️",entity};
+  if(text.includes("geschirr")||text.includes("dish"))return{id:"dishwasher",title:name||"Geschirrspüler",icon:"🍽️",entity};
+  return{id:"device_"+(i+1),title:name||entity||("Gerät "+(i+1)),icon:"🔌",entity};
+}
+
+function injectedDeviceOffset(raw){
+  const meta=/# K10-SUCHE: DEVICE-OFFSET row-x=(-?\d+) row-y=(-?\d+) card-x=(-?\d+) card-y=(-?\d+)/i.exec(raw);
+  if(meta)return{rowX:+meta[1],rowY:+meta[2],x:+meta[3],y:+meta[4]};
+
+  const old=/# K10-SUCHE: DEVICE-ROW-OFFSET[\s\S]*?ha-card[ \t]*\{([\s\S]*?)\}/i.exec(raw);
+  if(old){
+    const lx=/left:[ \t]*(-?\d+)px/i.exec(old[1]);
+    const ty=/top:[ \t]*(-?\d+)px/i.exec(old[1]);
+    return{rowX:lx?+lx[1]:0,rowY:ty?+ty[1]:0,x:0,y:0};
+  }
+  return{rowX:0,rowY:0,x:0,y:0};
+}
+
+function deviceCardsRegion(t){
+  const info=moduleTopCards(t,3),arr=[];
+  for(let i=0;i<info.starts.length;i++){
+    const a=info.starts[i];
+    const z=i+1<info.starts.length?info.starts[i+1]:info.cardsEnd;
+    const raw=info.b.slice(a,z);
+    const p=injectedDeviceOffset(raw);
+    arr.push({raw,...deviceDescription(raw,i),x:p.x,y:p.y,ox:p.x,oy:p.y});
+  }
+  const firstMeta=injectedDeviceOffset(arr[0].raw);
+  return{
+    M:info.M,
+    start:info.M.s+info.starts[0],
+    end:info.M.s+info.cardsEnd,
+    arr,
+    rowX:firstMeta.rowX,
+    rowY:firstMeta.rowY
+  };
+}
+
+function setDeviceOffset(raw,rowX,rowY,x,y){
+  const first=/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/.exec(raw);
+  if(!first)throw Error("Gerätekarte konnte nicht bearbeitet werden.");
+  const prop=first[1]+"  ";
+
+  const blockRx=new RegExp(
+    "^"+esc(prop)+"# K10-SUCHE: (?:DEVICE-ROW-OFFSET|DEVICE-OFFSET[^\\n]*)\\n"+
+    esc(prop)+"card_mod:\\n"+
+    esc(prop)+"  style:[ \\t]*\\|[-+]?\\n"+
+    esc(prop)+"    ha-card[ \\t]*\\{\\n"+
+    esc(prop)+"      position:[^\\n]*\\n"+
+    esc(prop)+"      left:[^\\n]*\\n"+
+    esc(prop)+"      top:[^\\n]*\\n"+
+    esc(prop)+"    \\}\\n",
+    "m"
+  );
+  raw=raw.replace(blockRx,"");
+
+  if(rowX===0&&rowY===0&&x===0&&y===0)return raw;
+
+  const left=rowX+x,top=rowY+y,end=first[0].length;
+  const block=
+    prop+`# K10-SUCHE: DEVICE-OFFSET row-x=${rowX} row-y=${rowY} card-x=${x} card-y=${y}\n`+
+    prop+"card_mod:\n"+
+    prop+"  style: |\n"+
+    prop+"    ha-card {\n"+
+    prop+"      position: relative;\n"+
+    prop+`      left: ${left}px;\n`+
+    prop+`      top: ${top}px;\n`+
+    prop+"    }\n";
+  return raw.slice(0,end)+block+raw.slice(end);
+}
+
+function deviceViewLayout(raw){
+  const first=/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/.exec(raw);
+  if(!first)return "";
+  const prop=first[1]+"  ";
+  const rx=new RegExp(
+    "^"+esc(prop)+"view_layout:[ \t]*\\n"+
+    "(?:"+esc(prop)+"  [^\\n]*(?:\\n|$))+",
+    "m"
+  );
+  const m=rx.exec(raw);
+  return m?m[0]:"";
+}
+
+function setDeviceViewLayout(raw,layout){
+  const first=/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/.exec(raw);
+  if(!first)return raw;
+  const prop=first[1]+"  ";
+  const rx=new RegExp(
+    "^"+esc(prop)+"view_layout:[ \t]*\\n"+
+    "(?:"+esc(prop)+"  [^\\n]*(?:\\n|$))+",
+    "m"
+  );
+  raw=raw.replace(rx,"");
+  if(!layout)return raw;
+  return raw.slice(0,first[0].length)+layout+raw.slice(first[0].length);
+}
+
+function replaceDeviceCards(t){
+  const R=deviceCardsRegion(t);
+  const cards=S.devices.map((d,i)=>{
+    const slotLayout=deviceViewLayout(S.originalDevices[i]?.raw||"");
+    const orderedRaw=setDeviceViewLayout(d.raw,slotLayout);
+    return setDeviceOffset(orderedRaw,S.dx,S.dy,d.x,d.y);
+  }).join("");
+  return t.slice(0,R.start)+cards+t.slice(R.end);
+}
+
+
+function cameraRegion(t,required=true){
+  const area=/^[ \t]*grid-area:[ \t]*side[ \t]*$/mi.exec(t);
+  if(!area){
+    if(required)throw Error("Kamerabereich 'side' nicht gefunden.");
+    return null;
+  }
+  const before=t.slice(0,area.index);
+  const cardRx=/^([ \t]*)-[ \t]*type:[^\n]*(?:\n|$)/gm;
+  let m,last=null;
+  while((m=cardRx.exec(before)))last=m;
+  if(!last){
+    if(required)throw Error("Anfang des Kamerabereichs nicht gefunden.");
+    return null;
+  }
+  const start=last.index,indent=last[1];
+  const nextRx=new RegExp("^"+esc(indent)+"-[ \\t]*type:[^\\n]*(?:\\n|$)","gm");
+  nextRx.lastIndex=start+last[0].length;
+  const next=nextRx.exec(t),end=next?next.index:t.length;
+  const raw=t.slice(start,end);
+  if(!/^\s*-\s*type:\s*custom:layout-card/m.test(raw)||!/^\s*camera_image:\s*[^\n]+/m.test(raw)){
+    if(required)throw Error("Der Bereich 'side' enthält keine erkannte Kamera.");
+    return null;
+  }
+  return{start,end,raw};
+}
+
+const CAMERA_TEMPLATE="      - type: custom:layout-card\n        layout_type: custom:grid-layout\n        view_layout:\n          grid-area: side\n          style:\n            min-width: \"0\"\n            max-width: 100%\n            min-height: \"0\"\n            max-height: 100%\n            height: 100%\n            overflow: hidden\n        layout:\n          grid-template-columns: minmax(0, 1fr)\n          grid-template-rows: minmax(0, 2fr) minmax(0, 1fr)\n          grid-gap: 6px\n          grid-template-areas: |-\n            \"camera\"\n            \".\"\n        cards:\n          - type: picture-elements\n            view_layout:\n              grid-area: camera\n            camera_image: camera.g6_turret_high_resolution_channel\n            camera_view: live\n            elements:\n              - type: custom:button-card\n                entity: device_tracker.g6_turret\n                name: >\n                  [[[ return entity?.state === \"home\" ? \"● GARTEN LIVE\" : \"◆ GARTEN OFFLINE\"; ]]]\n                show_icon: false\n                show_state: false\n                styles:\n                  card:\n                    - background: rgba(4,10,18,.80)\n                    - border-radius: 999px\n                    - padding: 5px 10px\n                    - border: none\n                  name:\n                    - color: white\n                    - font-size: 13px\n                    - font-weight: 800\n                style:\n                  right: 10px\n                  top: 10px\n                  left: auto\n                  transform: none\n              - type: custom:button-card\n                entity: binary_sensor.g6_turret_bewegung\n                triggers_update:\n                  - binary_sensor.g6_turret_bewegung\n                  - binary_sensor.g6_turret_person_erkannt\n                  - binary_sensor.g6_turret_tier_erkannt\n                name: |\n                  [[[\n                    if (states[\"binary_sensor.g6_turret_person_erkannt\"]?.state === \"on\") return \"▲ PERSON\";\n                    if (states[\"binary_sensor.g6_turret_tier_erkannt\"]?.state === \"on\") return \"▲ TIER\";\n                    if (states[\"binary_sensor.g6_turret_bewegung\"]?.state === \"on\") return \"■ BEWEGUNG\";\n                    return \"● RUHIG\";\n                  ]]]\n                show_icon: false\n                show_state: false\n                styles:\n                  card:\n                    - background: rgba(4,10,18,.80)\n                    - border-radius: 999px\n                    - padding: 5px 10px\n                    - border: none\n                  name:\n                    - color: white\n                    - font-size: 13px\n                    - font-weight: 800\n                style:\n                  left: 10px\n                  bottom: 10px\n                  top: auto\n                  transform: none\n            card_mod:\n              style: |-\n                ha-card {\n                  width: 100% !important;\n                  max-width: 100% !important;\n                  height: 100% !important;\n                  min-width: 0 !important;\n                  min-height: 0 !important;\n                  overflow: hidden !important;\n                  border-radius: 18px !important;\n                  background: #E9E7E2 !important;\n                  border: 1px solid rgba(80,85,95,.10) !important;\n                  box-shadow: 0 4px 14px rgba(40,42,48,.07) !important;\n                  box-sizing: border-box !important;\n                }\n                hui-image, img {\n                  width: 100% !important;\n                  height: 100% !important;\n                  object-fit: cover !important;\n                }\n";
+
+function appendCamera(t){
+  const nl=t.endsWith("\n")?"":"\n";
+  return t+nl+CAMERA_TEMPLATE;
+}
+
+function cameraOffset(raw){
+  const meta=/# K10-SUCHE: CAMERA-OFFSET x=(-?\d+) y=(-?\d+) w=(\d+) h=(\d+)(?: scale=(\d+))?/i.exec(raw);
+  return meta?{x:+meta[1],y:+meta[2],w:+meta[3],h:+meta[4],s:meta[5]?+meta[5]:100}:{x:0,y:0,w:0,h:0,s:100};
+}
+
+function setCameraOffset(raw,x,y,w,h,scale){
+  raw=raw.replace(/^[ \t]*# K10-SUCHE: CAMERA-OFFSET[^\n]*\n/gm,"");
+  const pic=/^([ \t]*)-[ \t]*type:[ \t]*picture-elements[^\n]*(?:\n|$)/m.exec(raw);
+  if(!pic)throw Error("picture-elements-Kamera nicht gefunden.");
+  const itemIndent=pic[1],prop=itemIndent+"  ",start=pic.index,endLine=pic.index+pic[0].length;
+  const sibling=new RegExp("^"+esc(itemIndent)+"-[ \\t]*type:[^\\n]*(?:\\n|$)","gm");
+  sibling.lastIndex=endLine;
+  const sm=sibling.exec(raw),picEnd=sm?sm.index:raw.length;
+  let card=raw.slice(start,picEnd);
+  const marker=prop+`# K10-SUCHE: CAMERA-OFFSET x=${x} y=${y} w=${w} h=${h} scale=${scale}\n`;
+  const cmRx=new RegExp("^"+esc(prop)+"card_mod:[ \\t]*\\n"+esc(prop)+"  style:[ \\t]*\\|[-+]?[ \\t]*\\n"+esc(prop)+"    ha-card[ \\t]*\\{([\\s\\S]*?)^"+esc(prop)+"    \\}","m");
+  const cm=cmRx.exec(card);
+  if(!cm)throw Error("card_mod/ha-card der Kamera nicht gefunden.");
+  let body=cm[1]
+    .replace(/^[ \t]*position:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*left:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*top:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*width:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*height:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*transform:[^\n]*\n/gm,"")
+    .replace(/^[ \t]*transform-origin:[^\n]*\n/gm,"");
+  const lead=prop+"      ";
+  const controlled=
+    "\n"+lead+"position: relative !important;\n"+
+    lead+`left: ${x}px !important;\n`+
+    lead+`top: ${y}px !important;\n`+
+    lead+`width: calc(100% - ${w}px) !important;\n`+
+    lead+`height: calc(100% - ${h}px) !important;\n`+
+    lead+`transform: scale(${scale/100}) !important;\n`+
+    lead+"transform-origin: center center !important;\n";
+  const replacement=prop+"card_mod:\n"+prop+"  style: |-\n"+prop+"    ha-card {"+controlled+body+prop+"    }";
+  card=card.slice(0,cm.index)+marker+replacement+card.slice(cm.index+cm[0].length);
+  return raw.slice(0,start)+card+raw.slice(picEnd);
+}
+
+function parse(t){
+  const H=moduleRange(t,1),C=cardsRegion(t,H.s,H.end),P=findOffset(t,1),W=findOffset(t,2),D=deviceCardsRegion(t);
+  const priceMatch=/^([ \t]*)strompreis_eur_kwh:[ \t]*([0-9]+(?:[.,][0-9]+)?)[ \t]*$/mi.exec(t);
+  const parsedPrice=priceMatch?Number(priceMatch[2].replace(",",".")):0;
+  const K=cameraRegion(t,false),KP=K?cameraOffset(K.raw):{x:0,y:0,w:0,h:0,s:100};
+  Object.assign(S,{
+    text:t,cards:C.arr,original:C.arr.map(o=>({...o})),sel:0,
+    devices:D.arr,originalDevices:D.arr.map(o=>({...o})),dsel:0,
+    x:P.x,y:P.y,ox:P.x,oy:P.y,
+    wx:W.x,wy:W.y,owx:W.x,owy:W.y,
+    dx:D.rowX,dy:D.rowY,odx:D.rowX,ody:D.rowY,
+    kx:KP.x,ky:KP.y,kw:KP.w,kh:KP.h,ks:KP.s,okx:KP.x,oky:KP.y,okw:KP.w,okh:KP.h,oks:KP.s,
+    cameraStart:K?.start||0,cameraEnd:K?.end||0,cameraPresent:!!K,
+    start:C.cs,end:C.ce,lang:"de",price:parsedPrice,oprice:parsedPrice
+  });
+}
+
+function build(){
+  // Zentrale Stabilitätsregel:
+  // Ohne echte Benutzeränderung wird exakt der eingelesene Originaltext exportiert.
+  const headerCardsChanged=S.cards.length!==S.original.length || S.cards.some((c,i)=>{
+    const o=S.original[i];
+    return !o || c.raw!==o.raw || c.x!==o.ox || c.y!==o.oy;
+  });
+  const headerRowChanged=S.x!==S.ox || S.y!==S.oy;
+  const weatherChanged=S.wx!==S.owx || S.wy!==S.owy;
+  const devicesChanged=S.devices.length!==S.originalDevices.length || S.devices.some((d,i)=>{
+    const o=S.originalDevices[i];
+    return !o || d.raw!==o.raw || d.x!==o.ox || d.y!==o.oy;
+  }) || S.dx!==S.odx || S.dy!==S.ody;
+  const cameraChanged=S.kx!==S.okx || S.ky!==S.oky || S.kw!==S.okw || S.kh!==S.okh || S.ks!==S.oks;
+  // Die K10-Masterdatei darf ohne weitere Änderungen stabil bleiben,
+  // aber die im Studio vorgesehene Kamera wird einmalig ergänzt, wenn sie fehlt.
+  const cameraNeedsAdd=!S.cameraPresent;
+  const priceChanged=Math.abs(Number(S.price)-Number(S.oprice))>1e-12;
+
+  if(!headerCardsChanged && !headerRowChanged && !weatherChanged && !devicesChanged && !cameraChanged && !cameraNeedsAdd && !priceChanged){
+    return S.text;
+  }
+
+  let t=S.text;
+
+  if(headerCardsChanged){
+    const H=moduleRange(t,1),C=cardsRegion(t,H.s,H.end);
+    const r=S.cards.map(c=>setCardOffset(c.raw,c.x,c.y)).join("");
+    t=t.slice(0,C.cs)+r+t.slice(C.ce);
+  }
+  if(headerRowChanged)t=setModuleOffset(t,1,S.x,S.y);
+  if(weatherChanged)t=setModuleOffset(t,2,S.wx,S.wy);
+  if(devicesChanged)t=replaceDeviceCards(t);
+
+  // Fehlt die Kamera in der Importdatei, wird ausschließlich der bekannte
+  // K10-Kamerablock ergänzt. Alle übrigen YAML-Bereiche bleiben unverändert.
+  if(cameraNeedsAdd)t=appendCamera(t);
+
+  if(cameraChanged){
+    const K=cameraRegion(t,true);
+    t=t.slice(0,K.start)+setCameraOffset(K.raw,S.kx,S.ky,S.kw,S.kh,S.ks)+t.slice(K.end);
+  }
+
+  if(priceChanged){
+    const priceRx=/^([ \t]*)strompreis_eur_kwh:[ \t]*[^\n]+$/mi;
+    if(!priceRx.test(t))throw Error("strompreis_eur_kwh wurde in der YAML nicht gefunden.");
+    const formatted=Number(S.price).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+    t=t.replace(priceRx,(_,ind)=>ind+"strompreis_eur_kwh: "+formatted);
+  }
+
+  return t;
+}
+
+function tr(id){
+  const de={
+    clock:["Uhrzeit / Datum","Zeit"],cost:["Kosten jetzt","Aktueller Preis"],
+    power:["Aktuelle Leistung","Momentanverbrauch"],energy:["Energie heute","Tagesverbrauch"],
+    language:["Sprache","Zu Griechisch wechseln"]
+  };
+  const gr={
+    clock:["Ώρα / Ημερομηνία","Ώρα"],cost:["Κόστος τώρα","Τρέχουσα τιμή"],
+    power:["Τρέχουσα ισχύς","Στιγμιαία κατανάλωση"],energy:["Ενέργεια σήμερα","Ημερήσια κατανάλωση"],
+    language:["Γλώσσα","Zu Deutsch wechseln"]
+  };
+  return (S.lang==="de"?de:gr)[id]||null;
+}
+function viewCard(c){
+  let m=tr(c.id),v={...c};
+  if(m){v.title=m[0];v.label=m[1]}
+  if(c.id==="language"){
+    v.icon=S.lang==="de"?"🇬🇷":"🇨🇭";
+    v.label=S.lang==="de"?"Zu Griechisch wechseln":"Zu Deutsch wechseln";
+  }
+  return v;
+}
+function toggleLanguage(){
+  S.lang=S.lang==="de"?"gr":"de";
+  render();
+  stat(S.lang==="de"?"Vorschau auf Deutsch.":"Vorschau auf Griechisch.","ok");
+}
+
+function renderWeather(){
+  const gr=S.lang==="gr";
+  const days=gr?["ΣΗΜΕΡΑ","ΑΥΡΙΟ","ΚΥΡΙΑΚΗ"]:["HEUTE","MORGEN","SONNTAG"];
+  const condition=gr?"Μερικώς νεφελώδης":"Teilweise bewölkt";
+  const labels=gr
+    ? ["💧 Υγρασία","🌬️ Άνεμος","☀️ UV","🌧️ Βροχή","🌊 Θάλασσα"]
+    : ["💧 Luftfeuchtigkeit","🌬️ Wind","☀️ UV","🌧️ Regen","🌊 Meer"];
+  const values=["58 %","NO · 12 km/h","8.0","0.0 mm","26.6 °C"];
+  el.weather.innerHTML=
+    `<div class="weather-main">
+      <div class="weather-icon">⛅</div>
+      <div style="width:100%">
+        <div class="weather-day">${days[0]}</div>
+        <div class="weather-temp">32.6° / 27.6°</div>
+        <div class="weather-condition">${condition}</div>
+        <div class="weather-stats">${labels.map((label,i)=>`<div class="weather-stat"><span>${label}</span><strong>${values[i]}</strong></div>`).join("")}</div>
+      </div>
+    </div>`+
+    days.slice(1).concat(gr?"ΔΕΥΤΕΡΑ":"MONTAG").map((d,i)=>`<div class="forecast">
+      <div class="weather-day">${d}</div>
+      <div style="font-size:22px">${["☀️","⛅","🌦️"][i]}</div>
+      <div class="weather-small">${(31.6-i).toFixed(1)}° / ${(26.6-i).toFixed(1)}°</div>
+      <div class="weather-small">0.0 mm</div>
+    </div>`).join("");
+  el.weather.style.transform=`translate(${S.wx}px,${S.wy}px)`;
+}
+
+
+function devicePreview(d){
+  if(d.id==="washer")return{status:"■ BEREIT",program:"Baumwolle · Hauptwäsche",value:"1:24 h",meta:"40 °C · 1400 U/min"};
+  if(d.id==="oven")return{status:"■ AUS",program:"Kein Programm",value:"Aus",meta:"Tür geschlossen · 26 °C"};
+  if(d.id==="dishwasher")return{status:"■ BEREIT",program:"Auto 45–65 °C",value:"2:10 h",meta:"Fortschritt 0 % · Tür geschlossen"};
+  return{status:"■ BEREIT",program:"Vorschau",value:"—",meta:d.entity||"Gerät"};
+}
+
+function renderDevices(){
+  el.devices.innerHTML="";
+  el.dlist.innerHTML="";
+  S.devices.forEach((d,i)=>{
+    const p=devicePreview(d),card=document.createElement("div");
+    card.className="device-card"+(i===S.dsel?" sel":"");
+    card.style.position="relative";
+    card.style.transform=`translate(${d.x||0}px,${d.y||0}px)`;
+    card.innerHTML=`
+      <div class="device-icon">${d.icon}</div>
+      <div class="device-name">${d.title}</div>
+      <div class="device-status">${p.status}</div>
+      <div class="device-program">${p.program}</div>
+      <div class="device-value">${p.value}</div>
+      <div class="device-meta">${p.meta}</div>`;
+    card.onclick=()=>{S.dsel=i;activateTool("device-card",true);render()};
+    el.devices.appendChild(card);
+
+    const row=document.createElement("div");
+    row.className="row"+(i===S.dsel?" sel":"");
+    row.innerHTML=`<b>${i+1}</b><div><b>${d.title}</b><br><small>${d.entity||d.id}</small></div><div>${d.icon}</div>`;
+    row.onclick=()=>{S.dsel=i;activateTool("device-card",true);render()};
+    el.dlist.appendChild(row);
+  });
+  el.devices.style.transform=`translate(${S.dx}px,${S.dy}px)`;
+}
+
+function activateTool(name,scroll=false){
+  S.activeTool=name;
+  document.querySelectorAll(".tool-panel").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("[data-tool-tab]").forEach(b=>b.classList.toggle("active",b.dataset.toolTab===name));
+  const panel=document.getElementById("panel-"+name);
+  if(panel)panel.classList.add("active");
+  const labels={"header-card":"Header-Karte","header-row":"Komplette Header-Zeile",weather:"Wetterzeile","device-card":"Geräte-Karte","device-row":"Komplette Geräteleiste",camera:"Kamera"};
+  if(el.inspectorTitle)el.inspectorTitle.textContent="Eigenschaften: "+(labels[name]||name);
+}
+function positionDirectPad(){
+  if(!el.directPad||!S.text){if(el.directPad)el.directPad.classList.remove("show");if(el.scalePad)el.scalePad.classList.remove("show");return;}
+  const shell=document.querySelector(".preview-shell");
+  let target=null;
+  if(S.activeTool==="header-card")target=el.header.children[S.sel];
+  else if(S.activeTool==="device-card")target=el.devices.children[S.dsel];
+  else if(S.activeTool==="weather")target=el.weather;
+  else if(S.activeTool==="camera")target=el.camera;
+  else if(S.activeTool==="header-row")target=el.header;
+  else if(S.activeTool==="device-row")target=el.devices;
+  if(!target||!shell)return;
+  const a=target.getBoundingClientRect(),b=shell.getBoundingClientRect();
+  el.directPad.style.left=Math.max(55,Math.min(b.width-55,a.right-b.left-8))+"px";
+  el.directPad.style.top=Math.max(55,Math.min(b.height-55,a.top-b.top+8))+"px";
+  el.directPad.classList.add("show");
+  if(el.scalePad){
+    if(S.activeTool==="camera"){
+      el.scalePad.style.left=Math.max(65,Math.min(b.width-65,a.right-b.left-8))+"px";
+      el.scalePad.style.top=Math.max(65,Math.min(b.height-65,a.bottom-b.top-8))+"px";
+      el.scalePad.classList.add("show");
+      const center=el.scalePad.querySelector(".center");if(center)center.textContent=S.ks+"%";
+    }else el.scalePad.classList.remove("show");
+  }
+}
+
+function setZoom(){
+  const dash=document.querySelector(".dashboard");
+  const holder=document.querySelector(".preview-holder");
+  if(!dash||!holder||!el.previewStage)return;
+  const availableW=Math.max(100,holder.clientWidth-20);
+  const availableH=Math.max(100,holder.clientHeight-20);
+  const scale=Math.min(availableW/dash.offsetWidth,availableH/dash.offsetHeight,1);
+  S.zoom=scale;
+  el.previewStage.style.transform=`translateY(-50%) scale(${scale})`;
+  requestAnimationFrame(positionDirectPad);
+}
+
+function render(){
+  if(!S.text){
+    el.header.innerHTML="";
+    el.weather.innerHTML="";
+    el.devices.innerHTML="";
+    el.camera.style.display="none";
+    el.list.innerHTML="";
+    el.dlist.innerHTML="";
+    el.selected.textContent="—";
+    el.dselected.textContent="—";
+    el.code.textContent="Noch keine YAML geladen.";
+    return;
+  }
+
+  el.camera.style.display="block";
+  if(el.cameraLiveImage && !el.cameraLiveImage.dataset.tried){
+    el.cameraLiveImage.dataset.tried="1";
+    el.cameraLiveImage.onload=()=>el.camera.classList.add("live-ok");
+    el.cameraLiveImage.onerror=()=>el.camera.classList.remove("live-ok");
+    el.cameraLiveImage.src="/api/camera_proxy_stream/camera.g6_turret_high_resolution_channel?ts="+Date.now();
+  }
+  el.camera.onclick=()=>{activateTool("camera",true);render()};
+  el.weather.onclick=()=>{activateTool("weather",true);render()};
+  el.camera.classList.toggle("sel",S.activeTool==="camera");
+  el.weather.classList.toggle("sel",S.activeTool==="weather");
+  activateTool(S.activeTool,false);
+  el.header.innerHTML="";el.list.innerHTML="";
+  S.cards.forEach((c,i)=>{
+    let v=viewCard(c),d=document.createElement("div");
+    d.className="tile"+(i===S.sel?" sel":"");
+    d.style.position="relative";
+    d.style.transform=`translate(${c.x||0}px,${c.y||0}px)`;
+    if(c.id==="language"){
+      d.title=v.label;d.setAttribute("aria-label",v.label);
+      d.innerHTML=`<div class=i style="grid-area:1/1/3/3;font-size:30px">${v.icon}</div>`;
+    }else{
+      d.innerHTML=`<div class=i>${v.icon}</div><div class=n>${v.title}</div><div class=l>${v.label||"Position "+(i+1)}</div>`;
+    }
+    d.onclick=()=>{S.sel=i;activateTool("header-card",true);if(c.id==="language")toggleLanguage();else render()};
+    el.header.appendChild(d);
+
+    let row=document.createElement("div");
+    row.className="row"+(i===S.sel?" sel":"");
+    row.innerHTML=`<b>${i+1}</b><div><b>${v.title}</b><br><small>${c.id}</small></div><div>${c.id==="language"?"":v.icon}</div>`;
+    row.onclick=()=>{S.sel=i;activateTool("header-card",true);if(c.id==="language")toggleLanguage();else render()};
+    el.list.appendChild(row);
+  });
+
+  const sc=S.cards[S.sel]?viewCard(S.cards[S.sel]):null;
+  el.selected.textContent=sc?.title||"—";
+  const active=S.cards[S.sel];
+  el.cxv.textContent="X "+(active?.x||0)+" px";
+  el.cyv.textContent="Y "+(active?.y||0)+" px";
+  el.xv.textContent="X "+S.x+" px";el.yv.textContent="Y "+S.y+" px";
+  el.wxv.textContent="X "+S.wx+" px";el.wyv.textContent="Y "+S.wy+" px";
+  const activeDevice=S.devices[S.dsel];
+  el.dselected.textContent=activeDevice?.title||"—";
+  el.dcxv.textContent="X "+(activeDevice?.x||0)+" px";
+  el.dcyv.textContent="Y "+(activeDevice?.y||0)+" px";
+  el.dxv.textContent="X "+S.dx+" px";el.dyv.textContent="Y "+S.dy+" px";
+  el.kxv.textContent="X "+S.kx+" px";el.kyv.textContent="Y "+S.ky+" px";el.ksv.textContent="Skalierung "+S.ks+"%";
+  el.kwv.textContent="Breite "+S.kw+" px";el.khv.textContent="Höhe "+S.kh+" px";
+  if(el.priceInput&&document.activeElement!==el.priceInput)el.priceInput.value=Number(S.price).toFixed(3).replace(/0+$/,"").replace(/\.$/,"");
+  el.camera.style.transform=`translate(${S.kx}px,${S.ky}px) scale(${S.ks/100})`;
+  el.camera.style.transformOrigin="center center";
+  el.camera.style.width=`calc(100% - ${S.kw}px)`;
+  el.camera.style.height=`calc(100% - ${S.kh}px)`;
+  el.header.style.transform=`translate(${S.x}px,${S.y}px)`;
+  renderWeather();
+  renderDevices();
+  requestAnimationFrame(setZoom);
+
+  el.left.disabled=!S.text||S.sel===0;
+  el.right.disabled=!S.text||S.sel===S.cards.length-1;
+  el.dleft.disabled=!S.text||S.dsel===0;
+  el.dright.disabled=!S.text||S.dsel===S.devices.length-1;
+  el.code.textContent=S.text
+    ?S.cards.map((c,i)=>`${i+1}. ${viewCard(c).title}`).join("\n")+
+      `\n\nAusgewählte Karte: left ${active?.x||0}px / top ${active?.y||0}px`+
+      `\nVorschau-Sprache: ${S.lang==="de"?"Deutsch":"Griechisch"}`+
+      `\nHeader: left ${S.x}px / top ${S.y}px`+
+      `\nWetter: left ${S.wx}px / top ${S.wy}px`+
+      `\nGeräteleiste: left ${S.dx}px / top ${S.dy}px`+
+      `\nGeräte-Reihenfolge: ${S.devices.map(d=>d.title).join(" | ")}`+
+      `\nAusgewähltes Gerät: left ${activeDevice?.x||0}px / top ${activeDevice?.y||0}px`
+    :"Noch keine YAML geladen.";
+}
+
+function swapDevice(d){
+  const j=S.dsel+d;if(j<0||j>=S.devices.length)return;
+  [S.devices[S.dsel],S.devices[j]]=[S.devices[j],S.devices[S.dsel]];
+  S.dsel=j;render();stat("Geräte-Reihenfolge geändert. Export übernimmt sie.","ok");
+}
+
+function swap(d){
+  const j=S.sel+d;if(j<0||j>=S.cards.length)return;
+  [S.cards[S.sel],S.cards[j]]=[S.cards[j],S.cards[S.sel]];
+  S.sel=j;render();stat("Header-Reihenfolge geändert. Export übernimmt sie.","ok");
+}
+
+el.file.onchange=e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      parse(String(r.result||""));S.name=f.name;el.filename.textContent=f.name;
+      enable(true);render();
+      stat(S.cards.length+" Header-Karten und "+S.devices.length+" Geräte-Karten erkannt. "+(S.cameraPresent?"Kamera vorhanden.":"Kamera fehlt in der Importdatei und wird beim Export gezielt ergänzt."),"ok");
+    }catch(x){enable(false);stat(x.message,"err")}
+  };
+  r.readAsText(f);
+};
+
+el.left.onclick=()=>{activateTool("header-card");swap(-1)};el.right.onclick=()=>{activateTool("header-card");swap(1)};
+el.dleft.onclick=()=>{activateTool("device-card");swapDevice(-1)};el.dright.onclick=()=>{activateTool("device-card");swapDevice(1)};
+el.cxm.onclick=()=>{if(S.cards[S.sel]){S.cards[S.sel].x--;render()}};
+el.cxp.onclick=()=>{if(S.cards[S.sel]){S.cards[S.sel].x++;render()}};
+el.cym.onclick=()=>{if(S.cards[S.sel]){S.cards[S.sel].y--;render()}};
+el.cyp.onclick=()=>{if(S.cards[S.sel]){S.cards[S.sel].y++;render()}};
+el.xm.onclick=()=>{S.x--;render()};el.xp.onclick=()=>{S.x++;render()};
+el.ym.onclick=()=>{S.y--;render()};el.yp.onclick=()=>{S.y++;render()};
+el.wxm.onclick=()=>{S.wx--;render()};el.wxp.onclick=()=>{S.wx++;render()};
+el.wym.onclick=()=>{S.wy--;render()};el.wyp.onclick=()=>{S.wy++;render()};
+el.dcxm.onclick=()=>{if(S.devices[S.dsel]){S.devices[S.dsel].x--;render()}};
+el.dcxp.onclick=()=>{if(S.devices[S.dsel]){S.devices[S.dsel].x++;render()}};
+el.dcym.onclick=()=>{if(S.devices[S.dsel]){S.devices[S.dsel].y--;render()}};
+el.dcyp.onclick=()=>{if(S.devices[S.dsel]){S.devices[S.dsel].y++;render()}};
+el.dxm.onclick=()=>{S.dx--;render()};el.dxp.onclick=()=>{S.dx++;render()};
+el.dym.onclick=()=>{S.dy--;render()};el.dyp.onclick=()=>{S.dy++;render()};
+el.kxm.onclick=()=>{S.kx--;render()};el.kxp.onclick=()=>{S.kx++;render()};
+el.kym.onclick=()=>{S.ky--;render()};el.kyp.onclick=()=>{S.ky++;render()};
+el.kwm.onclick=()=>{S.kw=Math.max(0,S.kw-1);render()};el.kwp.onclick=()=>{S.kw++;render()};
+el.khm.onclick=()=>{activateTool("camera");S.kh=Math.max(0,S.kh-1);render()};el.khp.onclick=()=>{activateTool("camera");S.kh++;render()};
+document.querySelectorAll("[data-tool-tab]").forEach(b=>b.addEventListener("click",()=>{activateTool(b.dataset.toolTab);render();}));
+if(el.directPad)el.directPad.addEventListener("click",e=>{
+  const dir=e.target?.dataset?.direct;if(!dir)return;e.stopPropagation();
+  const map={
+    "header-card":{up:el.cym,down:el.cyp,left:el.cxm,right:el.cxp},
+    "header-row":{up:el.ym,down:el.yp,left:el.xm,right:el.xp},
+    weather:{up:el.wym,down:el.wyp,left:el.wxm,right:el.wxp},
+    "device-card":{up:el.dcym,down:el.dcyp,left:el.dcxm,right:el.dcxp},
+    "device-row":{up:el.dym,down:el.dyp,left:el.dxm,right:el.dxp},
+    camera:{up:el.kym,down:el.kyp,left:el.kxm,right:el.kxp}
+  };
+  const btn=map[S.activeTool]?.[dir];if(btn&&!btn.disabled)btn.click();
+});
+
+if(el.scalePad)el.scalePad.addEventListener("click",e=>{
+  const act=e.target?.dataset?.scale;if(!act)return;e.stopPropagation();
+  activateTool("camera");
+  if(act==="plus1")S.ks=Math.min(200,S.ks+1);
+  if(act==="minus1")S.ks=Math.max(50,S.ks-1);
+  if(act==="plus5")S.ks=Math.min(200,S.ks+5);
+  if(act==="minus5")S.ks=Math.max(50,S.ks-5);
+  if(act==="reset")S.ks=100;
+  render();
+});
+
+if(el.priceInput){
+  el.priceInput.addEventListener("input",()=>{
+    const n=Number(String(el.priceInput.value).replace(",","."));
+    if(Number.isFinite(n)&&n>=0){S.price=n;stat("Strompreis geändert. Export übernimmt den neuen Wert.","ok");}
+  });
+  el.priceInput.addEventListener("blur",()=>render());
+}
+window.addEventListener("resize",()=>requestAnimationFrame(setZoom));
+
+el.reset.onclick=()=>{
+  S.cards=S.original.map(o=>({...o,x:o.ox,y:o.oy}));
+  S.devices=S.originalDevices.map(o=>({...o,x:o.ox,y:o.oy}));
+  S.x=S.ox;S.y=S.oy;S.wx=S.owx;S.wy=S.owy;S.dx=S.odx;S.dy=S.ody;S.kx=S.okx;S.ky=S.oky;S.kw=S.okw;S.kh=S.okh;S.ks=S.oks;S.price=S.oprice;S.sel=0;S.dsel=0;S.lang="de";
+  render();stat("Originalzustand wiederhergestellt.","ok");
+};
+
+el.exp.onclick=()=>{
+  try{
+    const o=build(),b=new Blob([o],{type:"text/yaml;charset=utf-8"});
+    const u=URL.createObjectURL(b),a=document.createElement("a");
+    a.href=u;
+    a.download=S.name.replace(/\.(yaml|yml|txt)$/i,"")+"_K10_Studio_v2.1.3.yaml";
+    a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+    stat("YAML stabil erzeugt. Unveränderte Bereiche wurden nicht neu geschrieben.","ok");
+  }catch(x){stat(x.message,"err")}
+};
+
+render();requestAnimationFrame(setZoom);
+})();
+</script>
+</body></html>
